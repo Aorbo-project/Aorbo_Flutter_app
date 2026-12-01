@@ -104,7 +104,7 @@ const Map<String, List<Map<String, String>>> _dummyFaqsByCategory = {
     },
     {
       'q': 'What is refunded if the trek is cancelled by the organiser?',
-      'a': "If the organiser cancels, no cancellation charge applies: your trek fare and GST are refunded. The ₹10 platform fee and any card or net-banking payment fee are not refunded.",
+      'a': "If the organiser cancels, no cancellation charge applies: you get back everything you paid in the app except the ₹10 platform fee.",
     },
   ],
   'Something Else': [

@@ -67,7 +67,7 @@ final Map<String, dynamic> chatbotData =
       "What is the refund policy for cancellations?": "Refund policies vary by trek organizer. Check the cancellation terms in the trek details before booking.",
       "Is there any cancellation fee?": "Cancellation fees depend on the trek's terms. Check the refund policy before canceling.",
       "What if I miss my trek due to unforeseen circumstances?": "Unfortunately, missed treks are usually non-refundable. Contact support for options.",
-      "What if the trek is canceled due to bad weather?": "If the trek is cancelled before it starts, no cancellation charge applies: your trek fare and GST are refunded. The ₹10 platform fee and any card payment fee are not refunded.",
+      "What if the trek is canceled due to bad weather?": "If the organiser cancels the trek before it starts, no cancellation charge applies: you get back everything you paid in the app except the ₹10 platform fee.",
       "Can I transfer my booking to someone else?": "Some organizers allow name changes. Contact support for assistance."
     }
   },
