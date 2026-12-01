@@ -412,7 +412,7 @@ class _BookingCancellationSuccessScreenState
                         : _creditNoteEligible
                         ? 'The amount paid is non-refundable, per the cancellation policy.'
                         : _isAdvanceOnly
-                        ? 'Your advance amount, including GST, is non-refundable.'
+                        ? 'Your advance amount is non-refundable.'
                         : 'No refund is applicable for this cancellation.',
                     style: AppType.style(
                       9.5.sp,

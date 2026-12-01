@@ -962,7 +962,8 @@ class InvoicePdfService {
             fontSemi,
           ),
         _payRow('Final Base Fare', _fmtCurrency(finalBaseFare), font, fontBold),
-        _payRow('GST (5%)', _fmtCurrency(gst5), font, fontSemi),
+        if (_isNonZero(gst5))
+          _payRow('GST (5%)', _fmtCurrency(gst5), font, fontSemi),
         _payRow('Platform Fee', _fmtCurrency(platformFee), font, fontSemi),
         if (_isNonZero(insuranceFee))
           _payRow('Insurance Fee', _fmtCurrency(insuranceFee), font, fontSemi),

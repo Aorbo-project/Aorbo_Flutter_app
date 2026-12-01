@@ -1357,8 +1357,13 @@ class _BookingsUpcomingScreenState extends State<BookingsUpcomingScreen>
                               isHighlight: true,
                             ),
                             _financeGroupHeader('Taxes & Fees'),
-                            _ticketRow('GST (5%)', _fmtCurrency(gst5)),
-                            _dividerLine(),
+                            // GST is shown only when it was added on top of the fare
+                            // (bookings before 1 Dec 2026). Since then the fare already
+                            // includes any GST and the server sends 0 here.
+                            if ((double.tryParse('$gst5') ?? 0) != 0) ...[
+                              _ticketRow('GST (5%)', _fmtCurrency(gst5)),
+                              _dividerLine(),
+                            ],
                             _ticketRow(
                               'Platform Fee',
                               _fmtCurrency(platformFee),
