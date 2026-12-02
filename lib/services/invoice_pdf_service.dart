@@ -9,6 +9,7 @@ import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
 import '../utils/ist_date_utils.dart';
 import '../widgets/logger.dart';
+import 'package:arobo_app/utils/fare_text.dart';
 
 /// Everything the background-isolate PDF builder needs, as isolate-safe
 /// primitives (plain JSON + raw bytes) — no Flutter bindings, no closures.
@@ -900,16 +901,8 @@ class InvoicePdfService {
     final farePerPerson = snap?['original_base_fare_per_person'];
     final vendorDiscount =
         snap?['vendor_discount'] ?? booking.vendorDiscount ?? '0';
-    final couponId = snap?['coupon_id'];
     final couponDiscount =
         snap?['coupon_discount'] ?? booking.couponDiscount ?? '0';
-    final finalBaseFare =
-        snap?['final_base_fare'] ??
-        _computeFinalBaseFare(
-          origBaseFare.toString(),
-          vendorDiscount.toString(),
-          couponDiscount.toString(),
-        );
     final gst5 = snap?['gst_5_percent'] ?? booking.gstAmount ?? '0';
     final platformFee = snap?['platform_fee'] ?? booking.platformFees ?? '0';
     final insuranceFee =
@@ -930,71 +923,36 @@ class InvoicePdfService {
     final bool isFullPaid = paymentStatus == 'full_paid';
     final bool showAdvanceAndRemaining = isFlexible && !isFullPaid;
 
+    // Owner, 2 Dec 2026: the same short fare as the app (FareText): each item once,
+    // one total; GST only when it was added on top (bookings before 1 Dec 2026).
+    final int travellers = int.tryParse('$travelerCount') ?? 1;
+    final String fareLabel = travellers > 1 && farePerPerson != null
+        ? 'Trek fare (${FareText.travellers(travellers)}, ${FareText.rupees(farePerPerson)} each)'
+        : 'Trek fare (${FareText.travellers(travellers)})';
+
     return pw.Column(
       children: [
-        _payRow('Traveler Count', '$travelerCount', font, fontSemi),
-        _payRow(
-          'Original Base Fare',
-          _fmtCurrency(origBaseFare),
-          font,
-          fontSemi,
-        ),
-        if (farePerPerson != null)
-          _payRow(
-            'Base Fare / Person',
-            _fmtCurrency(farePerPerson),
-            font,
-            fontSemi,
-          ),
+        _payRow(fareLabel, FareText.rupees(origBaseFare), font, fontSemi),
         if (_isNonZero(vendorDiscount))
-          _payRow(
-            'Vendor Discount',
-            '-${_fmtCurrency(vendorDiscount)}',
-            font,
-            fontSemi,
-          ),
-        if (couponId != null) _payRow('Coupon ID', '$couponId', font, fontSemi),
+          _payRow('Organiser discount', '-${FareText.rupees(vendorDiscount)}', font, fontSemi),
         if (_isNonZero(couponDiscount))
-          _payRow(
-            'Coupon Discount',
-            '-${_fmtCurrency(couponDiscount)}',
-            font,
-            fontSemi,
-          ),
-        _payRow('Final Base Fare', _fmtCurrency(finalBaseFare), font, fontBold),
-        if (_isNonZero(gst5))
-          _payRow('GST (5%)', _fmtCurrency(gst5), font, fontSemi),
-        _payRow('Platform Fee', _fmtCurrency(platformFee), font, fontSemi),
+          _payRow('Coupon discount', '-${FareText.rupees(couponDiscount)}', font, fontSemi),
+        if (_isNonZero(gst5)) _payRow('GST', FareText.rupees(gst5), font, fontSemi),
+        if (_isNonZero(platformFee))
+          _payRow('Platform fee', FareText.rupees(platformFee), font, fontSemi),
         if (_isNonZero(insuranceFee))
-          _payRow('Insurance Fee', _fmtCurrency(insuranceFee), font, fontSemi),
+          _payRow('Insurance', FareText.rupees(insuranceFee), font, fontSemi),
         if (_isNonZero(cancelProtectFee))
-          _payRow(
-            'Cancellation Protection Fee',
-            _fmtCurrency(cancelProtectFee),
-            font,
-            fontSemi,
-          ),
-        _payRow('Total Amount', _fmtCurrency(finalAmount), font, fontBold),
-        _payRow('Cancellation Policy', _capitalize(policyType), font, fontSemi),
+          _payRow('Cancellation protection', FareText.rupees(cancelProtectFee), font, fontSemi),
+        _payRow('Total', FareText.rupees(finalAmount), font, fontBold),
         if (showAdvanceAndRemaining) ...[
-          _payRow('Amount Paid', _fmtCurrency(advanceAmt), font, fontSemi),
-          if (amountPaidNow != null)
-            _payRow(
-              'Amount Paid Now',
-              _fmtCurrency(amountPaidNow),
-              font,
-              fontBold,
-            ),
-          _payRow(
-            'Remaining Amount',
-            _fmtCurrency(remainingAmt),
-            font,
-            fontSemi,
-          ),
+          _payRow('Paid', FareText.rupees(amountPaidNow ?? advanceAmt), font, fontSemi),
+          _payRow('Pay later', FareText.rupees(remainingAmt), font, fontBold),
         ],
-        _payRow('Payment Method', _capitalize(paymentMethod), font, fontSemi),
+        _payRow('Cancellation policy', _capitalize(policyType), font, fontSemi),
+        _payRow('Paid by', _capitalize(paymentMethod), font, fontSemi),
         _payRow(
-          'Payment Status',
+          'Status',
           _getPaymentStatusText(paymentStatus),
           font,
           fontBold,

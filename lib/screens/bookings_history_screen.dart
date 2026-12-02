@@ -19,6 +19,7 @@ import '../utils/ist_date_utils.dart';
 import 'package:arobo_app/widgets/tap_target.dart';
 import '../utils/screen_constants.dart'; // FontSize
 import '../offline_ticket/offline_ticket.dart';
+import 'package:arobo_app/utils/fare_text.dart';
 
 // ─────────────────────────────────────────────
 //  DESIGN TOKENS — aligned with CommonBookedCard
@@ -2223,7 +2224,7 @@ class _BookingsScreenState extends State<BookingsScreen>
                       borderRadius: BorderRadius.circular(2.w),
                     ),
                     child: Text(
-                      '₹$amount',
+                      FareText.rupees(amount),
                       textScaler: const TextScaler.linear(1),
                       style: AppType.style(
                         FontSize.s9,

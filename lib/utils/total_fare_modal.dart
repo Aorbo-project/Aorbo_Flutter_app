@@ -5,6 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:sizer/sizer.dart';
 import 'package:arobo_app/theme/app_tokens.dart';
 import 'package:arobo_app/theme/app_typography.dart';
+import 'package:arobo_app/utils/fare_text.dart';
 
 class _FM {
   // Was CommonColors.trek_route_color (0xff212199, navy) — shared across 9
@@ -26,71 +27,32 @@ class TotalFareModal extends StatelessWidget {
     this.isPayingAdvance = false, // Defaults to false (Standard)
   });
 
-  String _format(dynamic value) {
-    if (value == null) return '0.00';
-    final num? val = num.tryParse(value.toString());
-    return val?.toStringAsFixed(2) ?? '0.00';
-  }
+  double _num(dynamic value) =>
+      double.tryParse(value?.toString().replaceAll(',', '') ?? '') ?? 0.0;
 
-  bool _isGreaterThanZero(dynamic value) {
-    if (value == null) return false;
-    final num? val = num.tryParse(value.toString());
-    return val != null && val > 0;
-  }
-
+  // Owner, 2 Dec 2026: the sheet was over-detailed ("(₹6000 x 1 Traveller)" on every row,
+  // ".00" everywhere, GST shown and then shown again inside "Taxes & Fees"). Now: fare,
+  // discounts, platform fee, one total; a flexible booking adds Pay now / Pay later.
+  // A GST row appears only when the server added GST on top (older bookings; GST is
+  // inside the trek price since 1 Dec 2026). Every figure is the server's (to the paisa).
   @override
   Widget build(BuildContext context) {
     final String policyType = (breakDown?.cancellationPolicyType ?? 'standard')
         .toString()
         .toLowerCase();
-    final bool isFlexiblePolicy = policyType == 'flexible';
+    // Pay now / Pay later only when the policy is flexible AND the advance was chosen.
+    final bool showFlexiblePlan = policyType == 'flexible' && isPayingAdvance;
 
-    // Show the green split-payment container ONLY IF the policy is flexible
-    // AND the user actually selected the "Pay Advance" option.
-    final bool showFlexiblePlan = isFlexiblePolicy && isPayingAdvance;
-
-    // ---------- Parse all numeric values ----------
-    double baseTotal = double.tryParse(_format(breakDown?.baseTotal)) ?? 0.0;
-    double operatorDiscount =
-        double.tryParse(_format(breakDown?.vendorDiscount)) ?? 0.0;
-    double couponDiscount =
-        double.tryParse(
-          _format(breakDown?.couponDiscount ?? breakDown?.discount),
-        ) ??
-        0.0;
-    double platformFee =
-        double.tryParse(_format(breakDown?.platformFee)) ?? 0.0;
-    double gst = double.tryParse(_format(breakDown?.gst)) ?? 0.0;
-    double finalAmount =
-        double.tryParse(_format(breakDown?.finalAmount)) ?? 0.0;
-
-    // If paying the full amount, the amount to pay now is the final total.
-    double amountToPayNow = isPayingAdvance
-        ? (double.tryParse(_format(breakDown?.amountToPayNow)) ?? 0.0)
-        : finalAmount;
-
-    double remainingAmount = isPayingAdvance
-        ? (double.tryParse(_format(breakDown?.remainingAmount)) ?? 0.0)
-        : 0.0;
-
-    double advanceTotal =
-        double.tryParse(_format(breakDown?.advanceAmount)) ?? 0.0;
-
-    // ---------- Per-person breakdowns ----------
-    double perPersonBase = adultCount > 0 ? (baseTotal / adultCount) : 0.0;
-    double perPersonOperatorDiscount = adultCount > 0
-        ? (operatorDiscount / adultCount)
-        : 0.0;
-    double perPersonGst = adultCount > 0 ? (gst / adultCount) : 0.0;
-    double perPersonAdvance = adultCount > 0
-        ? (advanceTotal / adultCount)
-        : 0.0;
-
-    // For flexible plan
-    double taxesAndFees = amountToPayNow - advanceTotal;
-    if (taxesAndFees < 0) taxesAndFees = 0;
-
-    final String travellerLabel = 'Traveller${adultCount > 1 ? 's' : ''}';
+    final double baseTotal = _num(breakDown?.baseTotal);
+    final double organiserDiscount = _num(breakDown?.vendorDiscount);
+    final double couponDiscount = _num(breakDown?.couponDiscount ?? breakDown?.discount);
+    final double platformFee = _num(breakDown?.platformFee);
+    final double gst = _num(breakDown?.gst);
+    final double finalAmount = _num(breakDown?.finalAmount);
+    final double payNow = isPayingAdvance ? _num(breakDown?.amountToPayNow) : finalAmount;
+    final double payLater = isPayingAdvance ? _num(breakDown?.remainingAmount) : 0.0;
+    final double advance = _num(breakDown?.advanceAmount);
+    final double addedNow = (payNow - advance) > 0 ? payNow - advance : 0.0;
 
     return Container(
       decoration: BoxDecoration(
@@ -146,56 +108,53 @@ class TotalFareModal extends StatelessWidget {
                   SizedBox(height: 2.h),
 
                   _buildFareRow(
-                    'Base Fare (₹${perPersonBase.toStringAsFixed(0)} x $adultCount $travellerLabel)',
-                    '₹${_format(baseTotal)}',
+                    'Trek fare (${FareText.travellers(adultCount)})',
+                    FareText.rupees(baseTotal),
                   ),
+                  if (adultCount > 1) ...[
+                    SizedBox(height: 0.3.h),
+                    Text(
+                      '${FareText.rupees(baseTotal / adultCount)} each',
+                      style: AppType.style(9.sp, color: const Color(0xFF64748B)),
+                    ),
+                  ],
                   SizedBox(height: 1.2.h),
 
-                  if (_isGreaterThanZero(operatorDiscount)) ...[
+                  if (organiserDiscount > 0) ...[
                     _buildFareRow(
-                      'Operator Discount (₹${perPersonOperatorDiscount.toStringAsFixed(0)} x $adultCount $travellerLabel)',
-                      '-₹${_format(operatorDiscount)}',
+                      'Organiser discount',
+                      FareText.rupees(-organiserDiscount),
                       valueColor: CommonColors.cFF0F7B6C,
                     ),
                     SizedBox(height: 1.2.h),
                   ],
 
-                  if (_isGreaterThanZero(couponDiscount)) ...[
+                  if (couponDiscount > 0) ...[
                     _buildFareRow(
-                      'Coupon Discount',
-                      '-₹${_format(couponDiscount)}',
+                      'Coupon discount',
+                      FareText.rupees(-couponDiscount),
                       valueColor: CommonColors.cFF0F7B6C,
                     ),
                     SizedBox(height: 1.2.h),
                   ],
 
-                  if (_isGreaterThanZero(gst)) ...[
-                    _buildFareRow(
-                      'GST (₹${perPersonGst.toStringAsFixed(0)} x $adultCount $travellerLabel)',
-                      '₹${_format(gst)}',
-                      isSub: true,
-                    ),
+                  if (gst > 0) ...[
+                    _buildFareRow('GST', FareText.rupees(gst), isSub: true),
                     SizedBox(height: 1.2.h),
                   ],
 
-                  _buildFareRow(
-                    'Platform Fees',
-                    '₹${_format(platformFee)}',
-                    isSub: true,
-                  ),
-                  SizedBox(height: 1.2.h),
+                  if (platformFee > 0) ...[
+                    _buildFareRow('Platform fee', FareText.rupees(platformFee), isSub: true),
+                    SizedBox(height: 1.2.h),
+                  ],
 
                   Divider(color: CommonColors.trekroutecolorlight, height: 2.h),
-                  _buildFareRow(
-                    'Total Trek Amount',
-                    '₹${_format(finalAmount)}',
-                    isTotal: true,
-                  ),
+                  _buildFareRow('Total', FareText.rupees(finalAmount), isTotal: true),
                   SizedBox(height: 2.h),
 
-                  // --- CONDITIONAL CONTAINER ---
                   if (showFlexiblePlan) ...[
                     Container(
+                      width: double.infinity,
                       padding: EdgeInsets.all(3.w),
                       decoration: BoxDecoration(
                         color: CommonColors.cFFE6F5F3,
@@ -208,48 +167,27 @@ class TotalFareModal extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Flexible Payment Plan Selected',
+                            'Flexible plan',
                             style: AppType.style(10.sp, w: FontWeight.w600, color: CommonColors.cFF0F7B6C),
                           ),
-                          SizedBox(height: 1.5.h),
-                          _buildFareRow(
-                            'Advance Payment (₹${perPersonAdvance.toStringAsFixed(0)} x $adultCount $travellerLabel)',
-                            '₹${_format(advanceTotal)}',
-                          ),
                           SizedBox(height: 1.2.h),
                           _buildFareRow(
-                            'Taxes & Fees',
-                            '₹${_format(taxesAndFees)}',
-                            isSub: true,
-                          ),
-                          SizedBox(height: 1.2.h),
-                          Divider(
-                            color: CommonColors.cFF0F7B6C.withOpacity(0.3),
-                            height: 1.h,
-                          ),
-                          SizedBox(height: 1.2.h),
-                          _buildFareRow(
-                            'Amount Payable Now',
-                            '₹${_format(amountToPayNow)}',
+                            'Pay now',
+                            FareText.rupees(payNow),
                             isTotal: true,
                             valueColor: _FM.total,
                           ),
+                          if (advance > 0) ...[
+                            SizedBox(height: 0.3.h),
+                            Text(
+                              FareText.payNowParts(advance: advance, addedNow: addedNow, gstAdded: gst > 0),
+                              style: AppType.style(9.sp, color: const Color(0xFF64748B)),
+                            ),
+                          ],
                           SizedBox(height: 1.2.h),
-                          _buildFareRow(
-                            'Remaining Amount (Pay later)',
-                            '₹${_format(remainingAmount)}',
-                            isSub: true,
-                          ),
+                          _buildFareRow('Pay later', FareText.rupees(payLater), isSub: true),
                         ],
                       ),
-                    ),
-                  ] else ...[
-                    // Shows for Standard Policy OR Flexible Policy with "Pay Full Amount"
-                    _buildFareRow(
-                      'Amount Payable Now',
-                      '₹${_format(amountToPayNow)}',
-                      isTotal: true,
-                      valueColor: _FM.total,
                     ),
                   ],
 

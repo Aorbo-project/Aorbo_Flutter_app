@@ -29,6 +29,7 @@ import 'package:arobo_app/theme/app_tokens.dart';
 import 'package:arobo_app/theme/app_typography.dart';
 import 'package:arobo_app/widgets/pickup_pin.dart';
 import 'package:arobo_app/widgets/logger.dart';
+import 'package:arobo_app/utils/fare_text.dart';
 
 // ─────────────────────────────────────────────
 //  DESIGN TOKENS
@@ -1252,14 +1253,10 @@ class _BookingsUpcomingScreenState extends State<BookingsUpcomingScreen>
                             booking.vendorDiscount ??
                             '0';
 
-                        final couponId = snap?['coupon_id'];
-
                         final couponDiscount =
                             snap?['coupon_discount'] ??
                             booking.couponDiscount ??
                             '0';
-
-                        final finalBaseFare = snap?['final_base_fare'];
 
                         final gst5 =
                             snap?['gst_5_percent'] ?? booking.gstAmount ?? '0';
@@ -1314,124 +1311,63 @@ class _BookingsUpcomingScreenState extends State<BookingsUpcomingScreen>
                         final bool showAdvanceAndRemaining =
                             !(isFlexible && isFullPaid) && !(!isFlexible);
 
+                        // Owner, 2 Dec 2026: same short fare as the checkout sheet (FareText):
+                        // each item once, one total; no "Original / Final Base Fare" twice,
+                        // no coupon id, GST only when it was added on top (older bookings).
+                        double num0(dynamic v) =>
+                            double.tryParse(v?.toString().replaceAll(',', '') ?? '') ?? 0;
+                        final int travellers =
+                            int.tryParse('$travelerCount') ?? 1;
+                        final String fareLabel = travellers > 1 && farePerPerson != null
+                            ? 'Trek fare (${FareText.travellers(travellers)}, ${FareText.rupees(farePerPerson)} each)'
+                            : 'Trek fare (${FareText.travellers(travellers)})';
+                        final List<Widget> fareRows = [
+                          _ticketRow(fareLabel, FareText.rupees(origBaseFare)),
+                          if (num0(vendorDiscount) > 0)
+                            _ticketRow('Organiser discount', FareText.rupees(-num0(vendorDiscount))),
+                          if (num0(couponDiscount) > 0)
+                            _ticketRow('Coupon discount', FareText.rupees(-num0(couponDiscount))),
+                          if (num0(gst5) > 0)
+                            _ticketRow('GST', FareText.rupees(gst5)),
+                          if (num0(platformFee) > 0)
+                            _ticketRow('Platform fee', FareText.rupees(platformFee)),
+                          if (num0(insuranceFee) > 0)
+                            _ticketRow('Insurance', FareText.rupees(insuranceFee)),
+                          if (num0(cancelProtectFee) > 0)
+                            _ticketRow('Cancellation protection', FareText.rupees(cancelProtectFee)),
+                          _ticketRow('Total', FareText.rupees(finalAmount), isHighlight: true),
+                        ];
+                        final List<Widget> paymentRows = [
+                          if (showAdvanceAndRemaining) ...[
+                            _ticketRow('Paid', FareText.rupees(amountPaidNow ?? advanceAmt)),
+                            _ticketRow(
+                              'Pay later',
+                              FareText.rupees(remainingAmt),
+                              isHighlight: booking.paymentStatus == 'partial',
+                            ),
+                          ],
+                          _ticketRow('Cancellation policy', _capitalize(cancelPolicy.toString())),
+                          _ticketRow('Paid by', _prettyPaymentMethod(paymentMethod)),
+                          _ticketRow(
+                            'Status',
+                            _getPaymentStatusText(booking.paymentStatus),
+                            isHighlight: true,
+                          ),
+                        ];
+                        List<Widget> withDividers(List<Widget> rows) => [
+                              for (var i = 0; i < rows.length; i++) ...[
+                                if (i > 0) _dividerLine(),
+                                rows[i],
+                              ],
+                            ];
+
                         return Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            _financeGroupHeader('Base Fare Calculation'),
-                            _ticketRow('Traveler Count', '$travelerCount'),
-                            _dividerLine(),
-                            _ticketRow(
-                              'Original Base Fare',
-                              _fmtCurrency(origBaseFare),
-                            ),
-                            if (farePerPerson != null) ...[
-                              _dividerLine(),
-                              _ticketRow(
-                                'Base Fare / Person',
-                                _fmtCurrency(farePerPerson),
-                              ),
-                            ],
-                            _dividerLine(),
-                            _ticketRow(
-                              'Vendor Discount',
-                              '-${_fmtCurrency(vendorDiscount)}',
-                            ),
-                            if (couponId != null) ...[
-                              _dividerLine(),
-                              _ticketRow('Coupon ID', '$couponId'),
-                            ],
-                            if ((couponDiscount is num &&
-                                    couponDiscount != 0) ||
-                                (couponDiscount is String &&
-                                    couponDiscount != '0')) ...[
-                              _dividerLine(),
-                              _ticketRow(
-                                'Coupon Discount',
-                                '-${_fmtCurrency(couponDiscount)}',
-                              ),
-                            ],
-                            _dividerLine(),
-                            _ticketRow(
-                              'Final Base Fare',
-                              _fmtCurrency(finalBaseFare),
-                              isHighlight: true,
-                            ),
-                            _financeGroupHeader('Taxes & Fees'),
-                            // GST is shown only when it was added on top of the fare
-                            // (bookings before 1 Dec 2026). Since then the fare already
-                            // includes any GST and the server sends 0 here.
-                            if ((double.tryParse('$gst5') ?? 0) != 0) ...[
-                              _ticketRow('GST (5%)', _fmtCurrency(gst5)),
-                              _dividerLine(),
-                            ],
-                            _ticketRow(
-                              'Platform Fee',
-                              _fmtCurrency(platformFee),
-                            ),
-                            if ((insuranceFee is num && insuranceFee != 0) ||
-                                (insuranceFee is String &&
-                                    insuranceFee != '0' &&
-                                    insuranceFee != '0.00')) ...[
-                              _dividerLine(),
-                              _ticketRow(
-                                'Insurance Fee',
-                                _fmtCurrency(insuranceFee),
-                              ),
-                            ],
-                            if ((cancelProtectFee is num &&
-                                    cancelProtectFee != 0) ||
-                                (cancelProtectFee is String &&
-                                    cancelProtectFee != '0' &&
-                                    cancelProtectFee != '0.00')) ...[
-                              _dividerLine(),
-                              _ticketRow(
-                                'Cancellation Protection Fee',
-                                _fmtCurrency(cancelProtectFee),
-                              ),
-                            ],
-                            _financeGroupHeader('Payment Summary'),
-                            _ticketRow(
-                              'Final Amount',
-                              _fmtCurrency(finalAmount),
-                              isHighlight: true,
-                            ),
-                            _dividerLine(),
-                            _ticketRow(
-                              'Cancellation Policy',
-                              _capitalize(cancelPolicy.toString()),
-                            ),
-                            if (showAdvanceAndRemaining) ...[
-                              _dividerLine(),
-                              _ticketRow(
-                                'Advance Amount',
-                                _fmtCurrency(advanceAmt),
-                              ),
-                              if (amountPaidNow != null) ...[
-                                _dividerLine(),
-                                _ticketRow(
-                                  'Amount Paid Now',
-                                  _fmtCurrency(amountPaidNow),
-                                  isHighlight: true,
-                                ),
-                              ],
-                              _dividerLine(),
-                              _ticketRow(
-                                'Remaining Amount',
-                                _fmtCurrency(remainingAmt),
-                                isHighlight: booking.paymentStatus == 'partial',
-                              ),
-                            ],
-                            _dividerLine(),
-                            _ticketRow(
-                              'Payment Method',
-                              _prettyPaymentMethod(paymentMethod),
-                            ),
-                            _dividerLine(),
-                            _ticketRow(
-                              'Payment Status',
-                              _getPaymentStatusText(booking.paymentStatus),
-                              isHighlight: true,
-                            ),
+                            _financeGroupHeader('Fare'),
+                            ...withDividers(fareRows),
+                            _financeGroupHeader('Payment'),
+                            ...withDividers(paymentRows),
                           ],
                         );
                       },

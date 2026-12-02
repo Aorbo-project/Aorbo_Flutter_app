@@ -32,6 +32,7 @@ import 'package:arobo_app/widgets/tap_target.dart';
 import 'package:arobo_app/utils/trek_discount.dart';
 import 'package:arobo_app/utils/trek_departure.dart';
 import 'package:arobo_app/utils/input_rules.dart';
+import 'package:arobo_app/utils/fare_text.dart';
 
 // ─────────────────────────────────────────────
 //  DESIGN TOKENS
@@ -1269,9 +1270,9 @@ class _TravellerInformationScreenState extends State<TravellerInformationScreen>
           orElse: () => null,
         );
         final bd = fareResp?.breakdown;
-        final advanceText = '₹${bd?.amountToPayNow ?? '--'}';
-        final remainingText = '₹${bd?.remainingAmount ?? '--'}';
-        final fullText = '₹${bd?.finalAmount ?? '--'}';
+        final advanceText = bd?.amountToPayNow == null ? '--' : FareText.rupees(bd!.amountToPayNow);
+        final remainingText = bd?.remainingAmount == null ? '--' : FareText.rupees(bd!.remainingAmount);
+        final fullText = bd?.finalAmount == null ? '--' : FareText.rupees(bd!.finalAmount);
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -1279,8 +1280,8 @@ class _TravellerInformationScreenState extends State<TravellerInformationScreen>
             SizedBox(height: 1.5.h),
             _payOptionTile(
               value: 'advance',
-              title: 'Pay $advanceText Advance',
-              subtitle: 'Pay remaining $remainingText before trek start',
+              title: 'Pay $advanceText now',
+              subtitle: '$remainingText later, before the trek starts',
               onTap: () {
                 setState(() => _selectedPaymentOption = 'advance');
                 _trekC.createOrderRequestModel.value = _trekC
@@ -1292,7 +1293,7 @@ class _TravellerInformationScreenState extends State<TravellerInformationScreen>
             SizedBox(height: 1.5.h),
             _payOptionTile(
               value: 'full',
-              title: 'Pay $fullText Full Amount',
+              title: 'Pay $fullText in full',
               subtitle: 'Secure your booking now',
               onTap: () {
                 setState(() => _selectedPaymentOption = 'full');
@@ -1634,7 +1635,7 @@ class _TravellerInformationScreenState extends State<TravellerInformationScreen>
                                 ),
                               ),
                               TextSpan(
-                                text: '${payableNow ?? "--"}',
+                                text: payableNow == null ? '--' : FareText.rupees(payableNow).replaceFirst('₹', ''),
                                 style: AppType.style(
                                   16.sp,
                                   w: FontWeight.w800,
