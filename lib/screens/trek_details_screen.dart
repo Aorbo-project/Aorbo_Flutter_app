@@ -28,6 +28,8 @@ import '../repository/network_url.dart';
 import 'package:arobo_app/theme/app_tokens.dart';
 import 'package:arobo_app/theme/app_typography.dart';
 import 'package:arobo_app/widgets/pickup_pin.dart';
+import 'package:arobo_app/utils/city_price.dart';
+import 'package:arobo_app/utils/fare_text.dart';
 import 'package:arobo_app/utils/trek_discount.dart';
 import '../widgets/trek_page/trek_page_parts.dart';
 
@@ -140,6 +142,7 @@ class _TrekDetailsScreenState extends State<TrekDetailsScreen> {
   @override
   void initState() {
     super.initState();
+    cityListOpen.value = false;
 
     // Performance-Insights funnel: this vendor's trek detail was opened.
     AnalyticsService.instance.logTrekDetailView(
@@ -544,7 +547,27 @@ class _TrekDetailsScreenState extends State<TrekDetailsScreen> {
     );
   }
 
+  bool _changingCity = false;
+
+  /// Another pickup city: the server sends that city's price, route and refund figures.
+  Future<void> _changeCity(int cityId) async {
+    if (_changingCity) return;
+    cityListOpen.value = false;
+    if (cityId == _trekC.selectedBoardingCityId.value) return;
+    setState(() => _changingCity = true);
+    try {
+      await _trekC.trekDetail(batchId: _trekC.trekDetailData.value.batchId ?? 0, cityId: cityId);
+    } finally {
+      if (mounted) setState(() => _changingCity = false);
+    }
+  }
+
   Future<void> _continueBooking() async {
+    if (cityPricesOf(_trekC.trekDetailData.value).isNotEmpty &&
+        cityPriceFor(_trekC.trekDetailData.value, _trekC.selectedBoardingCityId.value) == null) {
+      cityListOpen.value = true; // the price depends on the city: choose it first
+      return;
+    }
     final boardingCities = boardingCitiesFor(
       _trekC.trekDetailData.value.trekStages,
     );
@@ -607,7 +630,7 @@ class _TrekDetailsScreenState extends State<TrekDetailsScreen> {
             ),
           ],
         ),
-        child: CommonButton(
+        child: cityPricesOf(_trekC.trekDetailData.value).isNotEmpty && !isClosed ? _cityPriceBar() : CommonButton(
           text: isClosed ? 'Bookings Closed' : 'Continue',
           isDisabled: isClosed,
           onPressed: () async {
@@ -624,6 +647,60 @@ class _TrekDetailsScreenState extends State<TrekDetailsScreen> {
       ),
     );
   }
+
+  // A trip priced by city: the chosen city's price beside Continue; "From" until one is chosen.
+  Widget _cityPriceBar() => Obx(() {
+    final trek = _trekC.trekDetailData.value;
+    final price = cityPriceFor(trek, _trekC.selectedBoardingCityId.value);
+    final from = lowestCityPrice(trek) ?? 0;
+    return Row(
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                price == null ? 'From ${FareText.rupees(from)}' : FareText.rupees(price),
+                textScaler: const TextScaler.linear(1.0),
+                maxLines: 1,
+                style: AppType.style(15.0.sp, w: FontWeight.w800, color: TrekPageColors.ink, height: 1.2),
+              ),
+              Text(
+                'per person',
+                textScaler: const TextScaler.linear(1.0),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppType.style(9.0.sp, w: FontWeight.w500, color: TrekPageColors.inkMid),
+              ),
+            ],
+          ),
+        ),
+        SizedBox(width: 3.w),
+        SizedBox(
+          width: 36.w,
+          child: CommonButton(
+            text: price == null ? 'Choose city' : 'Continue',
+            isDisabled: _changingCity,
+            onPressed: () async {
+              if (price == null) {
+                cityListOpen.value = true;
+                return;
+              }
+              if (_changingCity) return;
+              await _continueBooking();
+            },
+            gradient: _C.ctaGradient,
+            textColor: CommonColors.whiteColor,
+            height: 6.h,
+            isFullWidth: true,
+            borderRadius: 14,
+            fontSize: 13.0.sp,
+          ),
+        ),
+      ],
+    );
+  });
 
   List<bool> _sectionVisibilityFlags() {
     final detail = _trekC.trekDetailData.value;
@@ -654,7 +731,7 @@ class _TrekDetailsScreenState extends State<TrekDetailsScreen> {
 
     widgets.add(SizedBox(height: 1.h));
 
-    addSection(0, TrekRouteTab(trek: detail));
+    addSection(0, TrekRouteTab(trek: detail, onCity: _changeCity));
     addSection(1, _buildItineraryTab());
     addSection(2, _buildActivitiesTab());
     addSection(3, _buildResortsTab());
@@ -1748,7 +1825,9 @@ class _TrekDetailsScreenState extends State<TrekDetailsScreen> {
 // ─────────────────────────────────────────────
 class TrekRouteTab extends StatefulWidget {
   final TrekDetailData trek;
-  const TrekRouteTab({super.key, required this.trek});
+  const TrekRouteTab({super.key, required this.trek, this.onCity});
+  /// A city picked in the price list (a trip priced by city).
+  final void Function(int cityId)? onCity;
 
   @override
   State<TrekRouteTab> createState() => _TrekRouteTabState();
@@ -1801,6 +1880,80 @@ class _TrekRouteTabState extends State<TrekRouteTab> {
       seen.add(key);
       return true;
     }).toList();
+  }
+
+  // Closed: one row with the chosen city and its price. Open: every city. Picking one closes it.
+  Widget _cityPriceList(TrekController ctrl) {
+    final trek = ctrl.trekDetailData.value;
+    final cities = cityPricesOf(trek);
+    final pickups = boardingCitiesFor(trek.trekStages);
+    Widget row({required Widget lead, required String title, String? sub, required String price, Widget? tail, required VoidCallback onTap, bool on = false, bool line = false}) => Material(
+      color: on ? TrekPageColors.forestDeep.withValues(alpha: 0.07) : TrekPageColors.card,
+      child: InkWell(
+        onTap: onTap,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 52),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          decoration: BoxDecoration(border: line ? const Border(top: BorderSide(color: TrekPageColors.line)) : null),
+          child: Row(
+            children: [
+              lead,
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title, textScaler: const TextScaler.linear(1.0), maxLines: 1, overflow: TextOverflow.ellipsis, style: AppType.style(10.5.sp, w: FontWeight.w600, color: TrekPageColors.ink)),
+                    if ((sub ?? '').isNotEmpty)
+                      Text(sub!, textScaler: const TextScaler.linear(1.0), maxLines: 1, overflow: TextOverflow.ellipsis, style: AppType.style(8.5.sp, color: TrekPageColors.inkMid)),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              if (price.isNotEmpty) Text(price, textScaler: const TextScaler.linear(1.0), style: AppType.style(11.0.sp, w: FontWeight.w700, color: TrekPageColors.ink)),
+              if (tail != null) ...[const SizedBox(width: 4), tail],
+            ],
+          ),
+        ),
+      ),
+    );
+    return ValueListenableBuilder<bool>(
+      valueListenable: cityListOpen,
+      builder: (_, open, __) => Obx(() {
+        final selected = ctrl.selectedBoardingCityId.value;
+        final known = cities.any((c) => c.cityId == selected);
+        return Container(
+          clipBehavior: Clip.antiAlias,
+          decoration: BoxDecoration(
+            color: TrekPageColors.card,
+            borderRadius: BorderRadius.circular(22),
+            boxShadow: [BoxShadow(color: TrekPageColors.forestDeep.withValues(alpha: 0.05), blurRadius: 16, offset: const Offset(0, 4))],
+          ),
+          child: Column(
+            children: [
+              row(
+                lead: const Icon(Icons.location_on_outlined, size: 20, color: TrekPageColors.forestDeep),
+                title: open ? 'Pickup city and price' : (known ? 'Other pickup cities' : 'Choose your pickup city'),
+                price: '',
+                tail: Icon(open ? Icons.keyboard_arrow_up_rounded : Icons.keyboard_arrow_down_rounded, color: TrekPageColors.inkMid),
+                onTap: () => cityListOpen.value = !open,
+              ),
+              if (open)
+                for (final c in cities)
+                  row(
+                    line: true,
+                    on: c.cityId == selected,
+                    lead: Icon(c.cityId == selected ? Icons.radio_button_checked : Icons.radio_button_off, size: 20, color: c.cityId == selected ? TrekPageColors.forestDeep : TrekPageColors.inkMid),
+                    title: c.city ?? '',
+                    sub: pickups[c.cityId]?.destination,
+                    price: FareText.rupees(discountedCityPrice(trek, c.price!)),
+                    onTap: () => widget.onCity?.call(c.cityId!),
+                  ),
+            ],
+          ),
+        );
+      }),
+    );
   }
 
   Widget _buildBoardingCityPicker(
@@ -1891,8 +2044,15 @@ class _TrekRouteTabState extends State<TrekRouteTab> {
   Widget build(BuildContext context) {
     final ctrl = Get.find<TrekController>();
     final trek = ctrl.trekDetailData.value;
-    final routeList = _dedupeStages(trek.trekStages ?? []);
-    final split = _splitRouteList(routeList);
+    // Design: only the chosen city's pickup and return; the trip's own stops are shared.
+    final byCity = cityPricesOf(trek).isNotEmpty;
+    final pickedCity = byCity ? ctrl.selectedBoardingCityId.value : null;
+    final routeList = _dedupeStages([
+      for (final s in trek.trekStages ?? <TrekStages>[])
+        if (pickedCity == null || (s.stageName != 'boarding' && s.stageName != 'return') || s.cityId == pickedCity) s,
+    ]);
+    final chooseCityFirst = byCity && pickedCity == null;
+    final split = pickedCity != null ? [routeList, <TrekStages>[]] : _splitRouteList(routeList); // one city's route is short: all of it
     final visible = split[0];
     final hidden = split[1];
 
@@ -1917,7 +2077,7 @@ class _TrekRouteTabState extends State<TrekRouteTab> {
               : (routeList.first.destination ?? ''))
         : '';
 
-    return Container(
+    final routeCard = Container(
       width: double.infinity,
       decoration: BoxDecoration(
         color: TrekPageColors.card,
@@ -1942,11 +2102,11 @@ class _TrekRouteTabState extends State<TrekRouteTab> {
           SizedBox(height: 2.h),
           // Several pick-up cities: the customer picks one (needed to book). One city:
           // the route's first stop is the boarding point, shown once (redesign).
-          if (needsBoardingCitySelection) ...[
+          if (needsBoardingCitySelection && !byCity) ...[
             _buildBoardingCityPicker(ctrl, boardingByCityId),
             SizedBox(height: 2.h),
           ],
-          if (visible.isNotEmpty)
+          if (visible.isNotEmpty && !chooseCityFirst)
             ...visible.asMap().entries.map((entry) {
               final idx = entry.key;
               final stop = entry.value;
@@ -1960,7 +2120,7 @@ class _TrekRouteTabState extends State<TrekRouteTab> {
                 firstRouteName: firstName,
               );
             }),
-          if (routeList.length > 3)
+          if (routeList.length > 3 && !chooseCityFirst && pickedCity == null)
             Center(
               child: TextButton(
                 onPressed: () => setState(() => showFullRoute = !showFullRoute),
@@ -1990,6 +2150,13 @@ class _TrekRouteTabState extends State<TrekRouteTab> {
             ),
         ],
       ),
+    );
+    if (!byCity) return routeCard;
+    return Column(
+      children: [
+        _cityPriceList(ctrl),
+        if (!chooseCityFirst) ...[SizedBox(height: 1.5.h), routeCard],
+      ],
     );
   }
 

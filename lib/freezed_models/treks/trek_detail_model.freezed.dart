@@ -219,7 +219,10 @@ mixin _$TrekDetailData {
   @JsonKey(name: 'duration_nights')
   int? get durationNights => throw _privateConstructorUsedError;
   @JsonKey(name: 'base_price')
-  String? get basePrice => throw _privateConstructorUsedError;
+  String? get basePrice =>
+      throw _privateConstructorUsedError; // A price for each pickup city (4 Dec 2026); null or empty = one price. basePrice is then this customer's city's.
+  @JsonKey(name: 'city_prices', fromJson: _cityPricesFromJson)
+  List<CityPrice>? get cityPrices => throw _privateConstructorUsedError;
   @JsonKey(name: 'max_participants')
   int? get maxParticipants => throw _privateConstructorUsedError;
   @JsonKey(name: 'trekking_rules')
@@ -332,6 +335,8 @@ abstract class $TrekDetailDataCopyWith<$Res> {
       @JsonKey(name: 'duration_days') int? durationDays,
       @JsonKey(name: 'duration_nights') int? durationNights,
       @JsonKey(name: 'base_price') String? basePrice,
+      @JsonKey(name: 'city_prices', fromJson: _cityPricesFromJson)
+      List<CityPrice>? cityPrices,
       @JsonKey(name: 'max_participants') int? maxParticipants,
       @JsonKey(name: 'trekking_rules') String? trekkingRules,
       @JsonKey(name: 'emergency_protocols') String? emergencyProtocols,
@@ -409,6 +414,7 @@ class _$TrekDetailDataCopyWithImpl<$Res, $Val extends TrekDetailData>
     Object? durationDays = freezed,
     Object? durationNights = freezed,
     Object? basePrice = freezed,
+    Object? cityPrices = freezed,
     Object? maxParticipants = freezed,
     Object? trekkingRules = freezed,
     Object? emergencyProtocols = freezed,
@@ -511,6 +517,10 @@ class _$TrekDetailDataCopyWithImpl<$Res, $Val extends TrekDetailData>
           ? _value.basePrice
           : basePrice // ignore: cast_nullable_to_non_nullable
               as String?,
+      cityPrices: freezed == cityPrices
+          ? _value.cityPrices
+          : cityPrices // ignore: cast_nullable_to_non_nullable
+              as List<CityPrice>?,
       maxParticipants: freezed == maxParticipants
           ? _value.maxParticipants
           : maxParticipants // ignore: cast_nullable_to_non_nullable
@@ -760,6 +770,8 @@ abstract class _$$TrekDetailDataImplCopyWith<$Res>
       @JsonKey(name: 'duration_days') int? durationDays,
       @JsonKey(name: 'duration_nights') int? durationNights,
       @JsonKey(name: 'base_price') String? basePrice,
+      @JsonKey(name: 'city_prices', fromJson: _cityPricesFromJson)
+      List<CityPrice>? cityPrices,
       @JsonKey(name: 'max_participants') int? maxParticipants,
       @JsonKey(name: 'trekking_rules') String? trekkingRules,
       @JsonKey(name: 'emergency_protocols') String? emergencyProtocols,
@@ -840,6 +852,7 @@ class __$$TrekDetailDataImplCopyWithImpl<$Res>
     Object? durationDays = freezed,
     Object? durationNights = freezed,
     Object? basePrice = freezed,
+    Object? cityPrices = freezed,
     Object? maxParticipants = freezed,
     Object? trekkingRules = freezed,
     Object? emergencyProtocols = freezed,
@@ -942,6 +955,10 @@ class __$$TrekDetailDataImplCopyWithImpl<$Res>
           ? _value.basePrice
           : basePrice // ignore: cast_nullable_to_non_nullable
               as String?,
+      cityPrices: freezed == cityPrices
+          ? _value._cityPrices
+          : cityPrices // ignore: cast_nullable_to_non_nullable
+              as List<CityPrice>?,
       maxParticipants: freezed == maxParticipants
           ? _value.maxParticipants
           : maxParticipants // ignore: cast_nullable_to_non_nullable
@@ -1128,6 +1145,8 @@ class _$TrekDetailDataImpl implements _TrekDetailData {
       @JsonKey(name: 'duration_days') this.durationDays,
       @JsonKey(name: 'duration_nights') this.durationNights,
       @JsonKey(name: 'base_price') this.basePrice,
+      @JsonKey(name: 'city_prices', fromJson: _cityPricesFromJson)
+      final List<CityPrice>? cityPrices,
       @JsonKey(name: 'max_participants') this.maxParticipants,
       @JsonKey(name: 'trekking_rules') this.trekkingRules,
       @JsonKey(name: 'emergency_protocols') this.emergencyProtocols,
@@ -1173,6 +1192,7 @@ class _$TrekDetailDataImpl implements _TrekDetailData {
         _inclusions = inclusions,
         _exclusions = exclusions,
         _activities = activities,
+        _cityPrices = cityPrices,
         _trekStages = trekStages,
         _accommodations = accommodations,
         _itineraryItems = itineraryItems,
@@ -1259,6 +1279,19 @@ class _$TrekDetailDataImpl implements _TrekDetailData {
   @override
   @JsonKey(name: 'base_price')
   final String? basePrice;
+// A price for each pickup city (4 Dec 2026); null or empty = one price. basePrice is then this customer's city's.
+  final List<CityPrice>? _cityPrices;
+// A price for each pickup city (4 Dec 2026); null or empty = one price. basePrice is then this customer's city's.
+  @override
+  @JsonKey(name: 'city_prices', fromJson: _cityPricesFromJson)
+  List<CityPrice>? get cityPrices {
+    final value = _cityPrices;
+    if (value == null) return null;
+    if (_cityPrices is EqualUnmodifiableListView) return _cityPrices;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableListView(value);
+  }
+
   @override
   @JsonKey(name: 'max_participants')
   final int? maxParticipants;
@@ -1422,7 +1455,7 @@ class _$TrekDetailDataImpl implements _TrekDetailData {
 
   @override
   String toString() {
-    return 'TrekDetailData(cityIds: $cityIds, inclusions: $inclusions, exclusions: $exclusions, activities: $activities, id: $id, mtrId: $mtrId, title: $title, description: $description, vendorId: $vendorId, destinationId: $destinationId, captainId: $captainId, duration: $duration, durationDays: $durationDays, durationNights: $durationNights, basePrice: $basePrice, maxParticipants: $maxParticipants, trekkingRules: $trekkingRules, emergencyProtocols: $emergencyProtocols, organizerNotes: $organizerNotes, status: $status, discountValue: $discountValue, discountType: $discountType, hasDiscount: $hasDiscount, badgeId: $badgeId, hasBeenEdited: $hasBeenEdited, safetySecurityCount: $safetySecurityCount, organizerMannerCount: $organizerMannerCount, trekPlanningCount: $trekPlanningCount, womenSafetyCount: $womenSafetyCount, createdAt: $createdAt, updatedAt: $updatedAt, vendor: $vendor, destinationData: $destinationData, badge: $badge, trekStages: $trekStages, accommodations: $accommodations, itineraryItems: $itineraryItems, images: $images, averageRating: $averageRating, totalReviews: $totalReviews, ratingTotal: $ratingTotal, reviewCommentsCount: $reviewCommentsCount, latestReviews: $latestReviews, categoryRatings: $categoryRatings, batchId: $batchId, tbrId: $tbrId, startDate: $startDate, endDate: $endDate, capacity: $capacity, bookedSlots: $bookedSlots, availableSlots: $availableSlots, bookingsStoppedAt: $bookingsStoppedAt, bookingsLocked: $bookingsLocked, cancellationPolicy: $cancellationPolicy, bookingType: $bookingType)';
+    return 'TrekDetailData(cityIds: $cityIds, inclusions: $inclusions, exclusions: $exclusions, activities: $activities, id: $id, mtrId: $mtrId, title: $title, description: $description, vendorId: $vendorId, destinationId: $destinationId, captainId: $captainId, duration: $duration, durationDays: $durationDays, durationNights: $durationNights, basePrice: $basePrice, cityPrices: $cityPrices, maxParticipants: $maxParticipants, trekkingRules: $trekkingRules, emergencyProtocols: $emergencyProtocols, organizerNotes: $organizerNotes, status: $status, discountValue: $discountValue, discountType: $discountType, hasDiscount: $hasDiscount, badgeId: $badgeId, hasBeenEdited: $hasBeenEdited, safetySecurityCount: $safetySecurityCount, organizerMannerCount: $organizerMannerCount, trekPlanningCount: $trekPlanningCount, womenSafetyCount: $womenSafetyCount, createdAt: $createdAt, updatedAt: $updatedAt, vendor: $vendor, destinationData: $destinationData, badge: $badge, trekStages: $trekStages, accommodations: $accommodations, itineraryItems: $itineraryItems, images: $images, averageRating: $averageRating, totalReviews: $totalReviews, ratingTotal: $ratingTotal, reviewCommentsCount: $reviewCommentsCount, latestReviews: $latestReviews, categoryRatings: $categoryRatings, batchId: $batchId, tbrId: $tbrId, startDate: $startDate, endDate: $endDate, capacity: $capacity, bookedSlots: $bookedSlots, availableSlots: $availableSlots, bookingsStoppedAt: $bookingsStoppedAt, bookingsLocked: $bookingsLocked, cancellationPolicy: $cancellationPolicy, bookingType: $bookingType)';
   }
 
   @override
@@ -1456,6 +1489,8 @@ class _$TrekDetailDataImpl implements _TrekDetailData {
                 other.durationNights == durationNights) &&
             (identical(other.basePrice, basePrice) ||
                 other.basePrice == basePrice) &&
+            const DeepCollectionEquality()
+                .equals(other._cityPrices, _cityPrices) &&
             (identical(other.maxParticipants, maxParticipants) ||
                 other.maxParticipants == maxParticipants) &&
             (identical(other.trekkingRules, trekkingRules) ||
@@ -1526,8 +1561,7 @@ class _$TrekDetailDataImpl implements _TrekDetailData {
                 other.bookingsLocked == bookingsLocked) &&
             (identical(other.cancellationPolicy, cancellationPolicy) ||
                 other.cancellationPolicy == cancellationPolicy) &&
-            (identical(other.bookingType, bookingType) ||
-                other.bookingType == bookingType));
+            (identical(other.bookingType, bookingType) || other.bookingType == bookingType));
   }
 
   @JsonKey(ignore: true)
@@ -1549,6 +1583,7 @@ class _$TrekDetailDataImpl implements _TrekDetailData {
         durationDays,
         durationNights,
         basePrice,
+        const DeepCollectionEquality().hash(_cityPrices),
         maxParticipants,
         trekkingRules,
         emergencyProtocols,
@@ -1626,6 +1661,8 @@ abstract class _TrekDetailData implements TrekDetailData {
       @JsonKey(name: 'duration_days') final int? durationDays,
       @JsonKey(name: 'duration_nights') final int? durationNights,
       @JsonKey(name: 'base_price') final String? basePrice,
+      @JsonKey(name: 'city_prices', fromJson: _cityPricesFromJson)
+      final List<CityPrice>? cityPrices,
       @JsonKey(name: 'max_participants') final int? maxParticipants,
       @JsonKey(name: 'trekking_rules') final String? trekkingRules,
       @JsonKey(name: 'emergency_protocols') final String? emergencyProtocols,
@@ -1715,6 +1752,9 @@ abstract class _TrekDetailData implements TrekDetailData {
   @override
   @JsonKey(name: 'base_price')
   String? get basePrice;
+  @override // A price for each pickup city (4 Dec 2026); null or empty = one price. basePrice is then this customer's city's.
+  @JsonKey(name: 'city_prices', fromJson: _cityPricesFromJson)
+  List<CityPrice>? get cityPrices;
   @override
   @JsonKey(name: 'max_participants')
   int? get maxParticipants;
@@ -1836,6 +1876,191 @@ abstract class _TrekDetailData implements TrekDetailData {
   @override
   @JsonKey(ignore: true)
   _$$TrekDetailDataImplCopyWith<_$TrekDetailDataImpl> get copyWith =>
+      throw _privateConstructorUsedError;
+}
+
+CityPrice _$CityPriceFromJson(Map<String, dynamic> json) {
+  return _CityPrice.fromJson(json);
+}
+
+/// @nodoc
+mixin _$CityPrice {
+  @JsonKey(name: 'city_id', fromJson: jsonToInt)
+  int? get cityId => throw _privateConstructorUsedError;
+  String? get city => throw _privateConstructorUsedError;
+  @JsonKey(fromJson: _priceFromJson)
+  num? get price => throw _privateConstructorUsedError;
+
+  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
+  @JsonKey(ignore: true)
+  $CityPriceCopyWith<CityPrice> get copyWith =>
+      throw _privateConstructorUsedError;
+}
+
+/// @nodoc
+abstract class $CityPriceCopyWith<$Res> {
+  factory $CityPriceCopyWith(CityPrice value, $Res Function(CityPrice) then) =
+      _$CityPriceCopyWithImpl<$Res, CityPrice>;
+  @useResult
+  $Res call(
+      {@JsonKey(name: 'city_id', fromJson: jsonToInt) int? cityId,
+      String? city,
+      @JsonKey(fromJson: _priceFromJson) num? price});
+}
+
+/// @nodoc
+class _$CityPriceCopyWithImpl<$Res, $Val extends CityPrice>
+    implements $CityPriceCopyWith<$Res> {
+  _$CityPriceCopyWithImpl(this._value, this._then);
+
+  // ignore: unused_field
+  final $Val _value;
+  // ignore: unused_field
+  final $Res Function($Val) _then;
+
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? cityId = freezed,
+    Object? city = freezed,
+    Object? price = freezed,
+  }) {
+    return _then(_value.copyWith(
+      cityId: freezed == cityId
+          ? _value.cityId
+          : cityId // ignore: cast_nullable_to_non_nullable
+              as int?,
+      city: freezed == city
+          ? _value.city
+          : city // ignore: cast_nullable_to_non_nullable
+              as String?,
+      price: freezed == price
+          ? _value.price
+          : price // ignore: cast_nullable_to_non_nullable
+              as num?,
+    ) as $Val);
+  }
+}
+
+/// @nodoc
+abstract class _$$CityPriceImplCopyWith<$Res>
+    implements $CityPriceCopyWith<$Res> {
+  factory _$$CityPriceImplCopyWith(
+          _$CityPriceImpl value, $Res Function(_$CityPriceImpl) then) =
+      __$$CityPriceImplCopyWithImpl<$Res>;
+  @override
+  @useResult
+  $Res call(
+      {@JsonKey(name: 'city_id', fromJson: jsonToInt) int? cityId,
+      String? city,
+      @JsonKey(fromJson: _priceFromJson) num? price});
+}
+
+/// @nodoc
+class __$$CityPriceImplCopyWithImpl<$Res>
+    extends _$CityPriceCopyWithImpl<$Res, _$CityPriceImpl>
+    implements _$$CityPriceImplCopyWith<$Res> {
+  __$$CityPriceImplCopyWithImpl(
+      _$CityPriceImpl _value, $Res Function(_$CityPriceImpl) _then)
+      : super(_value, _then);
+
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? cityId = freezed,
+    Object? city = freezed,
+    Object? price = freezed,
+  }) {
+    return _then(_$CityPriceImpl(
+      cityId: freezed == cityId
+          ? _value.cityId
+          : cityId // ignore: cast_nullable_to_non_nullable
+              as int?,
+      city: freezed == city
+          ? _value.city
+          : city // ignore: cast_nullable_to_non_nullable
+              as String?,
+      price: freezed == price
+          ? _value.price
+          : price // ignore: cast_nullable_to_non_nullable
+              as num?,
+    ));
+  }
+}
+
+/// @nodoc
+@JsonSerializable()
+class _$CityPriceImpl implements _CityPrice {
+  const _$CityPriceImpl(
+      {@JsonKey(name: 'city_id', fromJson: jsonToInt) this.cityId,
+      this.city,
+      @JsonKey(fromJson: _priceFromJson) this.price});
+
+  factory _$CityPriceImpl.fromJson(Map<String, dynamic> json) =>
+      _$$CityPriceImplFromJson(json);
+
+  @override
+  @JsonKey(name: 'city_id', fromJson: jsonToInt)
+  final int? cityId;
+  @override
+  final String? city;
+  @override
+  @JsonKey(fromJson: _priceFromJson)
+  final num? price;
+
+  @override
+  String toString() {
+    return 'CityPrice(cityId: $cityId, city: $city, price: $price)';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is _$CityPriceImpl &&
+            (identical(other.cityId, cityId) || other.cityId == cityId) &&
+            (identical(other.city, city) || other.city == city) &&
+            (identical(other.price, price) || other.price == price));
+  }
+
+  @JsonKey(ignore: true)
+  @override
+  int get hashCode => Object.hash(runtimeType, cityId, city, price);
+
+  @JsonKey(ignore: true)
+  @override
+  @pragma('vm:prefer-inline')
+  _$$CityPriceImplCopyWith<_$CityPriceImpl> get copyWith =>
+      __$$CityPriceImplCopyWithImpl<_$CityPriceImpl>(this, _$identity);
+
+  @override
+  Map<String, dynamic> toJson() {
+    return _$$CityPriceImplToJson(
+      this,
+    );
+  }
+}
+
+abstract class _CityPrice implements CityPrice {
+  const factory _CityPrice(
+      {@JsonKey(name: 'city_id', fromJson: jsonToInt) final int? cityId,
+      final String? city,
+      @JsonKey(fromJson: _priceFromJson) final num? price}) = _$CityPriceImpl;
+
+  factory _CityPrice.fromJson(Map<String, dynamic> json) =
+      _$CityPriceImpl.fromJson;
+
+  @override
+  @JsonKey(name: 'city_id', fromJson: jsonToInt)
+  int? get cityId;
+  @override
+  String? get city;
+  @override
+  @JsonKey(fromJson: _priceFromJson)
+  num? get price;
+  @override
+  @JsonKey(ignore: true)
+  _$$CityPriceImplCopyWith<_$CityPriceImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }
 

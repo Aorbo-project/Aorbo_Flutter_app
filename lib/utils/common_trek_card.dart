@@ -1,3 +1,4 @@
+import 'package:intl/intl.dart';
 import 'dart:math' as math;
 import 'package:arobo_app/utils/auth_utils.dart';
 import 'package:arobo_app/utils/screen_constants.dart';
@@ -111,8 +112,14 @@ class _CommonTrekCardState extends State<CommonTrekCard>
   double _rw(double pct, double max) => math.min(pct.w, max);
   double _rh(double pct, double max) => math.min(pct.h, max);
   // ── DATA HELPERS ─────────────────────────────
-  String _formatPriceSpaced(String raw) =>
-      AuthUtils.formatPrice(raw).replaceAll(',', ' ');
+  // "₹7,199", the same as the trip page and checkout (owner, 4 Dec 2026).
+  String _formatPriceSpaced(String raw) => AuthUtils.formatPrice(raw);
+
+  /// "2026-12-18" -> "18 Dec 2026"; anything else stays as it came.
+  String _shownDate(String? raw) {
+    final d = RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(raw ?? '') ? DateTime.tryParse(raw!) : null;
+    return d == null ? (raw ?? '') : DateFormat('d MMM yyyy').format(d);
+  }
   String _calculateDiscountedPrice() =>
       _formatPriceSpaced(widget.trek?.price?.replaceAll(',', '') ?? '0.00');
   String _getOriginalPrice() {
@@ -173,7 +180,7 @@ class _CommonTrekCardState extends State<CommonTrekCard>
         trek?.cancellationPolicy?.title ?? 'Standard Cancellation Policy';
     final bool isFlexible = policyText.toLowerCase().contains('flexible');
     final String departure =
-        "${trek?.batchInfo?.startDate ?? ''} ${trek?.batchInfo?.startTime ?? ''}"
+        "${_shownDate(trek?.batchInfo?.startDate)} ${trek?.batchInfo?.startTime ?? ''}"
             .trim();
     final String duration = (trek?.duration ?? '').trim();
     return GestureDetector(

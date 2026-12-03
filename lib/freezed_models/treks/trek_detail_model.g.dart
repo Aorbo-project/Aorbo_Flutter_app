@@ -39,6 +39,7 @@ _$TrekDetailDataImpl _$$TrekDetailDataImplFromJson(Map<String, dynamic> json) =>
       durationDays: json['duration_days'] as int?,
       durationNights: json['duration_nights'] as int?,
       basePrice: json['base_price'] as String?,
+      cityPrices: _cityPricesFromJson(json['city_prices']),
       maxParticipants: json['max_participants'] as int?,
       trekkingRules: json['trekking_rules'] as String?,
       emergencyProtocols: json['emergency_protocols'] as String?,
@@ -122,6 +123,7 @@ Map<String, dynamic> _$$TrekDetailDataImplToJson(
       'duration_days': instance.durationDays,
       'duration_nights': instance.durationNights,
       'base_price': instance.basePrice,
+      'city_prices': instance.cityPrices,
       'max_participants': instance.maxParticipants,
       'trekking_rules': instance.trekkingRules,
       'emergency_protocols': instance.emergencyProtocols,
@@ -162,6 +164,20 @@ Map<String, dynamic> _$$TrekDetailDataImplToJson(
       'bookings_locked': instance.bookingsLocked,
       'cancellation_policy': instance.cancellationPolicy,
       'booking_type': instance.bookingType,
+    };
+
+_$CityPriceImpl _$$CityPriceImplFromJson(Map<String, dynamic> json) =>
+    _$CityPriceImpl(
+      cityId: jsonToInt(json['city_id']),
+      city: json['city'] as String?,
+      price: _priceFromJson(json['price']),
+    );
+
+Map<String, dynamic> _$$CityPriceImplToJson(_$CityPriceImpl instance) =>
+    <String, dynamic>{
+      'city_id': instance.cityId,
+      'city': instance.city,
+      'price': instance.price,
     };
 
 _$InclusionsImpl _$$InclusionsImplFromJson(Map<String, dynamic> json) =>

@@ -48,6 +48,8 @@ class TrekDetailData with _$TrekDetailData {
     @JsonKey(name: 'duration_days') int? durationDays,
     @JsonKey(name: 'duration_nights') int? durationNights,
     @JsonKey(name: 'base_price') String? basePrice,
+    // A price for each pickup city (4 Dec 2026); null or empty = one price. basePrice is then this customer's city's.
+    @JsonKey(name: 'city_prices', fromJson: _cityPricesFromJson) List<CityPrice>? cityPrices,
     @JsonKey(name: 'max_participants') int? maxParticipants,
     @JsonKey(name: 'trekking_rules') String? trekkingRules,
     @JsonKey(name: 'emergency_protocols') String? emergencyProtocols,
@@ -100,6 +102,24 @@ class TrekDetailData with _$TrekDetailData {
   factory TrekDetailData.fromJson(Map<String, dynamic> json) =>
       _$TrekDetailDataFromJson(json);
 }
+
+@freezed
+class CityPrice with _$CityPrice {
+  const factory CityPrice({
+    @JsonKey(name: 'city_id', fromJson: jsonToInt) int? cityId,
+    String? city,
+    @JsonKey(fromJson: _priceFromJson) num? price,
+  }) = _CityPrice;
+
+  factory CityPrice.fromJson(Map<String, dynamic> json) => _$CityPriceFromJson(json);
+}
+
+num? _priceFromJson(Object? v) => v is num ? v : num.tryParse('${v ?? ''}');
+
+/// Only a list of objects; anything else means one price (an older server sends nothing).
+List<CityPrice>? _cityPricesFromJson(Object? v) => v is List
+    ? [for (final x in v) if (x is Map) CityPrice.fromJson(Map<String, dynamic>.from(x))]
+    : null;
 
 extension TrekDetailDataExtension on TrekDetailData {
   /// "Stop Bookings" (STOP_BOOKINGS_SPEC.md) — true once the vendor has
