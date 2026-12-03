@@ -1645,6 +1645,18 @@ class _TravellerInformationScreenState extends State<TravellerInformationScreen>
                             ],
                           ),
                         ),
+                        if (isPayingFull &&
+                            FareText.showTaxNote(
+                              fareRespModel?.breakdown?.gst,
+                              fareKnown: payableNow != null,
+                            ))
+                          Text(
+                            FareText.taxNote,
+                            style: TextStyle(
+                              fontSize: AppType.clampFontSize(8.sp),
+                              color: _TI.inkMid,
+                            ),
+                          ),
                         if (!isPayingFull)
                           Text(
                             'Advance Payment',

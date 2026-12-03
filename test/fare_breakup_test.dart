@@ -52,12 +52,12 @@ void main() {
       cancellationPolicyType: 'flexible', advanceAmount: 999, amountToPayNow: '1009.00', remainingAmount: '4601.00',
     ));
     for (final t in ['Trek fare (1 traveller)', '₹6,000', 'Organiser discount', '-₹400', 'Platform fee', '₹10',
-        'Total', '₹5,610', 'Flexible plan', 'Pay now', '₹1,009', '₹999 advance + ₹10 fee', 'Pay later', '₹4,601']) {
+        'Total', '₹5,610', 'All taxes included', 'Flexible plan', 'Pay now', '₹1,009', '₹999 advance + ₹10 fee', 'Pay later', '₹4,601']) {
       expect(find.text(t), findsOneWidget, reason: t);
     }
     // gone: GST row, "Taxes & Fees", "x 1 Traveller", ".00"
     expect(find.textContaining('GST'), findsNothing);
-    expect(find.textContaining('Taxes'), findsNothing);
+    expect(find.textContaining('Taxes &'), findsNothing);
     expect(find.textContaining(' x '), findsNothing);
     expect(find.textContaining('.00'), findsNothing);
   });
@@ -69,6 +69,7 @@ void main() {
     ));
     expect(find.text('GST'), findsOneWidget);
     expect(find.text('₹280'), findsOneWidget);
+    expect(find.text('All taxes included'), findsNothing); // GST is its own row here
     expect(find.text('₹999 advance + ₹290 GST & fee'), findsOneWidget);
     expect(find.textContaining('Taxes'), findsNothing);
   });
@@ -81,6 +82,19 @@ void main() {
     expect(find.text('₹6,000 each'), findsOneWidget);
     expect(find.text('₹12,010'), findsOneWidget);
     expect(find.text('Pay later'), findsNothing);
+  });
+
+  test('"All taxes included": same on every trek, hidden when GST is added on top or the fare is not known', () {
+    expect(FareText.showTaxNote(0), isTrue);
+    expect(FareText.showTaxNote('0.00'), isTrue);
+    expect(FareText.showTaxNote(null), isTrue);
+    expect(FareText.showTaxNote('380.00'), isFalse);
+    expect(FareText.showTaxNote(0, fareKnown: false), isFalse);
+    for (final p in ['lib/utils/total_fare_modal.dart', 'lib/screens/booking_upcoming_screen.dart', 'lib/screens/traveller_information_screen.dart']) {
+      expect(File(p).readAsStringSync().contains('FareText.taxNote'), isTrue, reason: p);
+    }
+    // Never "includes 5% GST": untrue for an organiser with no GST number.
+    expect(FareText.taxNote.contains('GST'), isFalse);
   });
 
   test('no other fare screen keeps the old over-detailed rows', () {

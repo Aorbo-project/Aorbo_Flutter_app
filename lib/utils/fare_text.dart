@@ -19,6 +19,17 @@ class FareText {
     return '$sign₹$body';
   }
 
+  /// The small line under a total (owner, 3 Dec 2026). The same on every trek: with a GST organiser
+  /// the GST is inside the price, without one there is none, so nothing more is ever added.
+  /// "Includes 5% GST" would be untrue for an organiser with no GST number.
+  static const String taxNote = 'All taxes included';
+
+  /// Not shown when GST is its own row (older bookings), nor before the fare is known.
+  static bool showTaxNote(Object? gstAddedOnTop, {bool fareKnown = true}) {
+    final gst = num.tryParse(gstAddedOnTop?.toString().replaceAll(',', '').trim() ?? '') ?? 0;
+    return fareKnown && gst <= 0;
+  }
+
   /// The small line under "Pay now" on a flexible booking: "₹999 advance + ₹10 fee"
   /// (older bookings with GST added on top: "+ ₹290 GST & fee"; nothing added: "₹999 advance").
   static String payNowParts({required double advance, required double addedNow, required bool gstAdded}) {

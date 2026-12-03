@@ -1335,7 +1335,21 @@ class _BookingsUpcomingScreenState extends State<BookingsUpcomingScreen>
                             _ticketRow('Insurance', FareText.rupees(insuranceFee)),
                           if (num0(cancelProtectFee) > 0)
                             _ticketRow('Cancellation protection', FareText.rupees(cancelProtectFee)),
-                          _ticketRow('Total', FareText.rupees(finalAmount), isHighlight: true),
+                          // One item, so no divider falls between the total and its note.
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              _ticketRow('Total', FareText.rupees(finalAmount), isHighlight: true),
+                              if (FareText.showTaxNote(gst5))
+                                Padding(
+                                  padding: EdgeInsets.only(bottom: 0.9.h),
+                                  child: Text(
+                                    FareText.taxNote,
+                                    style: AppType.style(8.sp, color: _TC.inkMid),
+                                  ),
+                                ),
+                            ],
+                          ),
                         ];
                         final List<Widget> paymentRows = [
                           if (showAdvanceAndRemaining) ...[

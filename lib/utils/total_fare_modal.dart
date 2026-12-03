@@ -150,6 +150,13 @@ class TotalFareModal extends StatelessWidget {
 
                   Divider(color: CommonColors.trekroutecolorlight, height: 2.h),
                   _buildFareRow('Total', FareText.rupees(finalAmount), isTotal: true),
+                  if (FareText.showTaxNote(gst)) ...[
+                    SizedBox(height: 0.3.h),
+                    Text(
+                      FareText.taxNote,
+                      style: AppType.style(9.sp, color: const Color(0xFF64748B)),
+                    ),
+                  ],
                   SizedBox(height: 2.h),
 
                   if (showFlexiblePlan) ...[
