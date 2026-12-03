@@ -30,7 +30,9 @@ import 'package:arobo_app/models/know_more_data.dart';
 import 'package:arobo_app/models/seasonal_picks_data.dart';
 import 'package:arobo_app/models/city_model.dart';
 import 'package:arobo_app/screens/source_location_screen.dart';
+import 'package:arobo_app/utils/header_ink.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
@@ -1020,6 +1022,7 @@ class _DashboardState extends State<Dashboard> with TickerProviderStateMixin {
   // ---------------------------------------------------------------------------
 
   Widget _buildHeader(DashboardHeaderTheme ht) {
+    final ink = HeaderInk(ht);
     return Card(
       elevation: 2,
       clipBehavior: Clip.antiAlias,
@@ -1097,23 +1100,35 @@ class _DashboardState extends State<Dashboard> with TickerProviderStateMixin {
                                       CommonImages.logo1,
                                       height: 7.h,
                                       width: 30.w,
+                                      color: ink.logo,
                                     ),
                                   )
                                 : Image.asset(
                                     CommonImages.logo1,
                                     height: 7.h,
                                     width: 30.w,
+                                    color: ink.logo,
                                   ),
                             GestureDetector(
                               onTap: () => Get.toNamed('/help'),
-                              child: SvgPicture.asset(
-                                CommonImages.help,
-                                colorFilter: ColorFilter.mode(
-                                  ht.ink,
-                                  BlendMode.srcIn,
+                              child: Container(
+                                padding: const EdgeInsets.all(6),
+                                // On a dark sky the moon can sit behind the icon: a dark disc keeps white readable.
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: ink.help == Colors.white
+                                      ? Colors.black.withValues(alpha: 0.45)
+                                      : Colors.transparent,
                                 ),
-                                height: 2.8.h,
-                                width: 3.w,
+                                child: SvgPicture.asset(
+                                  CommonImages.help,
+                                  colorFilter: ColorFilter.mode(
+                                    ink.help,
+                                    BlendMode.srcIn,
+                                  ),
+                                  height: 2.8.h,
+                                  width: 3.w,
+                                ),
                               ),
                             ),
                           ],
@@ -1133,8 +1148,13 @@ class _DashboardState extends State<Dashboard> with TickerProviderStateMixin {
                               style: AppType.style(
                                 FontSize.s14,
                                 w: FontWeight.w600,
-                                color: ht.ink,
+                                color: ink.tagline,
                                 letterSpacing: -0.2,
+                              ).copyWith(
+                                // Clouds drift behind it.
+                                shadows: ink.tagline == Colors.white
+                                    ? const [Shadow(color: Color(0x99000000), blurRadius: 6)]
+                                    : null,
                               ),
                             ),
                             if (ht.badgeText != null)
@@ -1830,6 +1850,19 @@ class _DashboardState extends State<Dashboard> with TickerProviderStateMixin {
   Widget build(BuildContext context) {
     ScreenConstant.setScreenAwareConstant(context);
 
+    return Obx(() => AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle(
+        statusBarIconBrightness: HeaderInk(_themeC.theme.value).statusBarIcons,
+        // iOS names the bar, not the icons.
+        statusBarBrightness: HeaderInk(_themeC.theme.value).statusBarIcons == Brightness.light
+            ? Brightness.dark
+            : Brightness.light,
+      ),
+      child: _page(context),
+    ));
+  }
+
+  Widget _page(BuildContext context) {
     return Scaffold(
       backgroundColor: _C.bg,
       body: SingleChildScrollView(

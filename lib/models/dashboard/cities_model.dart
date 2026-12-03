@@ -29,12 +29,16 @@ class Data {
   String? cityName;
   bool? isPopular;
 
-  Data({this.id, this.cityName, this.isPopular});
+  /// Other names, comma separated ("New Delhi", "Vizag"); only cities that have them.
+  String? aliases;
+
+  Data({this.id, this.cityName, this.isPopular, this.aliases});
 
   Data.fromJson(Map<String, dynamic> json) {
     id = json['id'];
     cityName = json['cityName'];
     isPopular = json['isPopular'];
+    aliases = json['aliases'] as String?;
   }
 
   Map<String, dynamic> toJson() {
@@ -42,6 +46,7 @@ class Data {
     data['id'] = id;
     data['cityName'] = cityName;
     data['isPopular'] = isPopular;
+    if (aliases != null) data['aliases'] = aliases;
     return data;
   }
 }
