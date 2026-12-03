@@ -87,8 +87,7 @@ class TrekCardUI extends StatelessWidget {
       vendorLogo: vendorLogo,
       badge: badgeText.isEmpty ? null : trek_model.Badge(name: badgeText),
       cancellationPolicy: CancellationPolicy(
-        // CommonTrekCard/TravellerInformationScreen both key off
-        // policy.id == 5 to mean "flexible" - match that convention here.
+        // The card reads the title; the id is only a placeholder here.
         id: isFlexible ? 5 : 1,
         title: isFlexible
             ? 'Flexible Cancellation Policy'

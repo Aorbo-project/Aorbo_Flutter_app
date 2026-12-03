@@ -25,6 +25,7 @@
 
 import 'dart:convert';
 
+import 'package:arobo_app/utils/flexible_policy.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:sizer/sizer.dart';
@@ -177,7 +178,7 @@ class _BookingResumeSheetContent extends StatelessWidget {
   Widget build(BuildContext context) {
     return Obx(() {
       final data = trekC.trekDetailData.value;
-      final isFlexible = data.cancellationPolicy?.id == 5;
+      final isFlexible = isFlexiblePolicy(data.cancellationPolicy);
       final durationText =
           '${data.durationDays ?? 0}D | ${data.durationNights ?? 0}N';
       final price = '₹${data.basePrice ?? '0'}';

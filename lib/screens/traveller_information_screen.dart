@@ -33,6 +33,7 @@ import 'package:arobo_app/utils/trek_discount.dart';
 import 'package:arobo_app/utils/trek_departure.dart';
 import 'package:arobo_app/utils/input_rules.dart';
 import 'package:arobo_app/utils/fare_text.dart';
+import 'package:arobo_app/utils/flexible_policy.dart';
 
 // ─────────────────────────────────────────────
 //  DESIGN TOKENS
@@ -280,7 +281,7 @@ class _TravellerInformationScreenState extends State<TravellerInformationScreen>
   String? _hintMessage;
   Timer? _hintTimer;
 
-  bool get _isFlexiblePolicy => travelData.cancellationPolicy?.id == 5;
+  bool get _isFlexiblePolicy => isFlexiblePolicy(travelData.cancellationPolicy);
 
   @override
   void initState() {
@@ -820,7 +821,7 @@ class _TravellerInformationScreenState extends State<TravellerInformationScreen>
     final data = travelData;
     final vendorName =
         data.vendor?.businessName ?? data.vendor?.user?.name ?? 'Aorbo Treks';
-    final isFlexible = data.cancellationPolicy?.id == 5;
+    final isFlexible = isFlexiblePolicy(data.cancellationPolicy);
     final badgeText = data.badge?.name ?? '';
     final durationText =
         '${data.durationDays ?? 0}D | ${data.durationNights ?? 0}N';
