@@ -87,7 +87,8 @@ Widget _tiSheetHeader(BuildContext context, String title, IconData icon) =>
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Row(
+          // The title shortens on a small phone or with large text.
+          Expanded(child: Row(
             children: [
               Container(
                 width: 9.w,
@@ -101,16 +102,19 @@ Widget _tiSheetHeader(BuildContext context, String title, IconData icon) =>
                 ),
               ),
               SizedBox(width: 3.w),
-              Text(
+              Expanded(child: Text(
                 title,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
                 style: AppType.style(
                   14.sp,
                   w: FontWeight.w700,
                   color: _TI.sheetInk,
                 ),
-              ),
+              )),
             ],
-          ),
+          )),
+          SizedBox(width: 2.w),
           TapTarget(
             label: 'Close',
             onTap: () => Navigator.pop(context),
