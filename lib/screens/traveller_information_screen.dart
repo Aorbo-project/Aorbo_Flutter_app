@@ -830,7 +830,7 @@ class _TravellerInformationScreenState extends State<TravellerInformationScreen>
     final durationText =
         '${data.durationDays ?? 0}D | ${data.durationNights ?? 0}N';
     // Same date + boarding time as the search card (the searched city's boarding stage).
-    final dep = trekDeparture(stages: data.trekStages, batchId: data.batchId, cityId: _trekC.detailCityId, fallbackDate: data.startDate);
+    final dep = trekDeparture(stages: data.trekStages, batchId: data.batchId, cityId: _trekC.selectedBoardingCityId.value ?? _trekC.detailCityId, fallbackDate: data.startDate);
     final departure = dep.date;
     final availableSlots = data.availableSlots ?? 0;
     final totalCapacity = data.capacity ?? 0;

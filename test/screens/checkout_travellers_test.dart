@@ -130,6 +130,27 @@ void main() {
     await _close(tester);
   });
 
+  // 3 Dec 2026: no city on search, Chennai picked on the trip page -> checkout showed the first city's time.
+  testWidgets('the departure time is from the picked city', (tester) async {
+    Map<String, dynamic> pickup(int city, String name, String time) => {
+          'id': city, 'stage_name': 'boarding', 'destination': name, 'city_id': city, 'is_boarding_point': true,
+          'date_time': '2026-12-18 $time', 'batch_id': 7, 'city': {'id': city, 'cityName': name},
+        };
+    await _open(tester);
+    await _close(tester);
+    final c = Get.find<TrekController>();
+    c.trekDetailData.value = TrekDetailData.fromJson({
+      'id': 1, 'batch_id': 7, 'available_slots': 15, 'capacity': 15,
+      'trek_stages': [pickup(2, 'Vijayawada', '02:00 PM'), pickup(4, 'Chennai', '04:00 PM')],
+    });
+    c.selectedBoardingCityId.value = 4;
+    await tester.pumpWidget(Sizer(builder: (_, __, ___) => GetMaterialApp(home: TravellerInformationScreen())));
+    await _settle(tester);
+    expect(find.textContaining(RegExp('0?4:00 PM')), findsWidgets);
+    expect(find.textContaining(RegExp('0?2:00 PM')), findsNothing);
+    await _close(tester);
+  });
+
   group('payment options and the pay bar', () {
     BreakDownDataModel fare({num gst = 0, String policy = 'flexible'}) => BreakDownDataModel(
           baseTotal: 5250, gst: gst, platformFee: 10, finalAmount: 5260 + gst,
