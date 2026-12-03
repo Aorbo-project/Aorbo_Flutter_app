@@ -30,8 +30,8 @@ void main() {
     await t.pumpWidget(_card(discount: trekDiscountedPrice(basePrice: '7890.00', hasDiscount: true, discountType: 'percentage', discountValue: '10.00')));
     await t.pump();
     final text = _allText(t);
-    expect(text, contains('7 101'));
-    expect(text, contains('7 890'));
+    expect(text, contains('7,101'));
+    expect(text, contains('7,890'));
     expect(text, contains('10.00% OFF'));
   });
 
@@ -42,7 +42,7 @@ void main() {
     await t.pumpWidget(_card(discount: trekDiscountedPrice(basePrice: '7890.00', hasDiscount: false)));
     await t.pump();
     final text = _allText(t);
-    expect(text, contains('7 890'));
+    expect(text, contains('7,890'));
     expect(text, isNot(contains('OFF')));
   });
 
@@ -55,6 +55,6 @@ void main() {
     final text = _allText(t);
     expect(text, contains('Goa'));
     expect(text, isNot(contains('goa trip')));
-    expect(text, contains('2026-10-17 05:00 AM'));
+    expect(text, contains('17 Oct 2026 05:00 AM'));
   });
 }
