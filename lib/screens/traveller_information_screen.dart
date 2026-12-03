@@ -256,6 +256,9 @@ class _TravellerInformationScreenState extends State<TravellerInformationScreen>
   late TrekDetailData travelData;
   String _selectedPaymentOption = 'full';
   List<Traveler> selectedTravellers = [];
+
+  /// Ticked at any time on this screen: they stay in the short list even when unticked.
+  final Set<int> _keepInShortList = {};
   bool _isCouponExpanded = true;
   bool _isPaymentInFlight = false;
   // The fare quote (fare token) the server accepts at Pay Now lives 7 min
@@ -1093,19 +1096,7 @@ class _TravellerInformationScreenState extends State<TravellerInformationScreen>
             if (savedTravellers.isEmpty)
               _buildEmptyTravellerState()
             else
-              ListView.separated(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                itemCount: savedTravellers.length,
-                separatorBuilder: (_, __) => SizedBox(height: 1.h),
-                itemBuilder: (context, index) {
-                  final traveler = savedTravellers[index];
-                  final isSelected = selectedTravellers.any(
-                    (t) => t.id == traveler.id,
-                  );
-                  return _buildExistingTravellerItem(traveler, isSelected);
-                },
-              ),
+              _buildShortTravellerList(savedTravellers),
             SizedBox(height: 1.5.h),
             GestureDetector(
               onTap: () => _showTravellerBottomSheet(),
@@ -1156,6 +1147,134 @@ class _TravellerInformationScreenState extends State<TravellerInformationScreen>
         ),
       );
     });
+  }
+
+  /// Owner, 3 Dec 2026: five travellers, the rest behind "View all".
+  Widget _buildShortTravellerList(List<Traveler> saved) {
+    _keepInShortList.addAll([for (final t in selectedTravellers) if (t.id != null) t.id!]);
+    final shown = shortTravellerList<Traveler>(saved, idOf: (t) => t.id, keep: _keepInShortList);
+    return Column(
+      children: [
+        for (final t in shown) ...[
+          if (t != shown.first) SizedBox(height: 1.h),
+          _buildExistingTravellerItem(t, selectedTravellers.any((s) => s.id == t.id)),
+        ],
+        if (saved.length > shown.length) ...[
+          SizedBox(height: 0.8.h),
+          TextButton(
+            onPressed: _showAllTravellers,
+            style: TextButton.styleFrom(
+              foregroundColor: _TI.brand,
+              minimumSize: const Size(double.infinity, 48),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Flexible(
+                  child: Text(
+                    'View all (${saved.length})',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppType.style(11.sp, w: FontWeight.w600, color: _TI.brand),
+                  ),
+                ),
+                SizedBox(width: 1.w),
+                Icon(Icons.keyboard_arrow_right_rounded, size: 5.w, color: _TI.brand),
+              ],
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+
+  Future<void> _showAllTravellers() async {
+    var query = '';
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (sheetContext) => StatefulBuilder(
+        builder: (sheetContext, setSheet) {
+          void refresh() {
+            if (sheetContext.mounted) setSheet(() {});
+          }
+
+          final media = MediaQuery.of(sheetContext);
+          final all = newestTravellersFirst<Traveler>(
+            _userC.userProfileData.value.customer?.travelers ?? const <Traveler>[],
+            idOf: (t) => t.id,
+          );
+          final list = searchTravellers<Traveler>(all, query, nameOf: (t) => t.name);
+          return Padding(
+            padding: EdgeInsets.only(bottom: media.viewInsets.bottom),
+            child: Container(
+              constraints: BoxConstraints(maxHeight: (media.size.height - media.viewInsets.bottom) * 0.85),
+              decoration: BoxDecoration(
+                color: _TI.sheetBg,
+                borderRadius: BorderRadius.vertical(top: Radius.circular(5.w)),
+              ),
+              padding: EdgeInsets.fromLTRB(5.w, 2.h, 5.w, 2.h),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _tiSheetHandle(),
+                  _tiSheetHeader(sheetContext, 'All Travellers (${all.length})', Icons.badge_outlined),
+                  TextField(
+                    onChanged: (v) => setSheet(() => query = v),
+                    textInputAction: TextInputAction.search,
+                    style: AppType.style(11.sp, color: _TI.sheetInk),
+                    decoration: InputDecoration(
+                      hintText: 'Search by name',
+                      hintStyle: AppType.style(11.sp, color: _TI.sheetInkMid),
+                      prefixIcon: const Icon(Icons.search_rounded, color: _TI.sheetInkMid),
+                      isDense: true,
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(3.w),
+                        borderSide: const BorderSide(color: _TI.sheetBorder),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(3.w),
+                        borderSide: const BorderSide(color: _TI.teal, width: 1.5),
+                      ),
+                    ),
+                  ),
+                  SizedBox(height: 1.5.h),
+                  Flexible(
+                    child: list.isEmpty
+                        ? Padding(
+                            padding: EdgeInsets.symmetric(vertical: 3.h),
+                            child: Text(
+                              'No traveller with this name',
+                              style: AppType.style(10.sp, color: _TI.sheetInkMid),
+                            ),
+                          )
+                        : ListView.separated(
+                            shrinkWrap: true,
+                            itemCount: list.length,
+                            separatorBuilder: (_, __) => SizedBox(height: 1.h),
+                            itemBuilder: (_, i) => _buildExistingTravellerItem(
+                              list[i],
+                              selectedTravellers.any((s) => s.id == list[i].id),
+                              onChanged: refresh,
+                            ),
+                          ),
+                  ),
+                  SizedBox(height: 1.5.h),
+                  CommonButton(
+                    height: 48,
+                    gradient: _TI.ctaGradient,
+                    text: 'Done (${selectedTravellers.length} selected)',
+                    textColor: CommonColors.whiteColor,
+                    onPressed: () => Navigator.of(sheetContext).pop(),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
   }
 
   Widget _buildEmptyTravellerState() {
@@ -1790,7 +1909,7 @@ class _TravellerInformationScreenState extends State<TravellerInformationScreen>
     );
   }
 
-  Widget _buildExistingTravellerItem(Traveler traveler, bool isSelected) {
+  Widget _buildExistingTravellerItem(Traveler traveler, bool isSelected, {VoidCallback? onChanged}) {
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 3.w, vertical: 1.5.h),
       decoration: BoxDecoration(
@@ -1855,7 +1974,10 @@ class _TravellerInformationScreenState extends State<TravellerInformationScreen>
           ),
           SizedBox(width: 2.w),
           GestureDetector(
-            onTap: () => _showTravellerBottomSheet(traveller: traveler),
+            onTap: () async {
+              await _showTravellerBottomSheet(traveller: traveler);
+              onChanged?.call();
+            },
             child: Container(
               padding: EdgeInsets.symmetric(horizontal: 2.5.w, vertical: 0.6.h),
               decoration: BoxDecoration(
@@ -1913,6 +2035,7 @@ class _TravellerInformationScreenState extends State<TravellerInformationScreen>
                   );
                   BookingDraftService.save(_trekC);
                 });
+                onChanged?.call();
               },
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(4),
