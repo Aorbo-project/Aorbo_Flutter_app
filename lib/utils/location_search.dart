@@ -27,7 +27,14 @@ class LocationEntry {
     required this.normalized,
     this.isPopular = false,
     this.state,
-  })  : lowerName = name.toLowerCase(),
+    String? aliases,
+  })  : otherNames = aliases == null
+            ? const []
+            : List<String>.unmodifiable([
+                for (final a in aliases.split(','))
+                  if (normalizeLocationName(a).isNotEmpty) normalizeLocationName(a),
+              ]),
+        lowerName = name.toLowerCase(),
         tokens = List<String>.unmodifiable([
           for (final t in normalized.split(' '))
             if (t.isNotEmpty) t,
@@ -38,6 +45,9 @@ class LocationEntry {
   final String normalized;
   final bool isPopular;
   final String? state;
+
+  /// Normalized other names ("new delhi" of Delhi, "vizag" of Visakhapatnam).
+  final List<String> otherNames;
 
   /// `name.toLowerCase()`, once.
   final String lowerName;
@@ -126,6 +136,11 @@ int _bestDistance(String q, LocationEntry e, int maxDist) {
     final d = levenshteinCapped(q, token, maxDist);
     if (d < best) best = d;
   }
+  for (final other in e.otherNames) {
+    if (best == 0) break;
+    final d = levenshteinCapped(q, other, maxDist);
+    if (d < best) best = d;
+  }
   return best;
 }
 
@@ -142,7 +157,7 @@ List<T> filterLocations<T extends LocationEntry>(List<T> source, String rawQuery
   final substring = <T>[];
   for (final e in source) {
     final norm = e.normalized;
-    if (norm.startsWith(q)) {
+    if (norm.startsWith(q) || e.otherNames.any((n) => n.startsWith(q))) {
       prefix.add(e);
       continue;
     }

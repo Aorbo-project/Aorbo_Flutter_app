@@ -508,6 +508,7 @@ class _SourceLocationSheetState extends State<SourceLocationSheet> {
             name: name,
             normalized: name._normalized,
             isPopular: c.isPopular == true,
+            aliases: c.aliases,
           ),
         );
       }
@@ -517,6 +518,12 @@ class _SourceLocationSheetState extends State<SourceLocationSheet> {
     _cityByName
       ..clear()
       ..addAll({for (final e in entries) e.name.toLowerCase(): e});
+    // A typed or saved "New Delhi" is Delhi; a city's own name always wins.
+    for (final e in entries) {
+      for (final other in e.otherNames) {
+        _cityByName.putIfAbsent(other, () => e);
+      }
+    }
   }
 
   void _rebuildTrekCache() {
