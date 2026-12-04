@@ -709,7 +709,7 @@ class _BookingsUpcomingScreenState extends State<BookingsUpcomingScreen>
 
     if (value is num) {
       final hasDecimal = value != value.roundToDouble();
-      return '₹${hasDecimal ? value.toStringAsFixed(2) : value.toInt().toString()}';
+      return FareText.rupees(value); // "₹6,399.20" / "₹8,009" (owner, 4 Dec 2026)
     }
 
     return '₹$value';
@@ -1900,7 +1900,7 @@ class _BookingsUpcomingScreenState extends State<BookingsUpcomingScreen>
                     style: AppType.style(10.sp, color: _TC.inkMid),
                   ),
                   Text(
-                    '₹ ${statusData?.refundAmount?.toStringAsFixed(2)}',
+                    statusData?.refundAmount == null ? '--' : FareText.rupees(statusData!.refundAmount),
                     style: AppType.style(
                       12.sp,
                       w: FontWeight.w700,

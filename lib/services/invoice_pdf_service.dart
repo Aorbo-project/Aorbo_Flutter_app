@@ -139,12 +139,12 @@ class InvoicePdfService {
     if (value == null) return '₹0';
     if (value is num) {
       final hasDecimal = value != value.roundToDouble();
-      return '₹${hasDecimal ? value.toStringAsFixed(2) : value.toInt().toString()}';
+      return FareText.rupees(value);
     }
     final d = double.tryParse(value.toString());
     if (d != null) {
       final hasDecimal = d != d.roundToDouble();
-      return '₹${hasDecimal ? d.toStringAsFixed(2) : d.toInt().toString()}';
+      return FareText.rupees(d);
     }
     return '₹$value';
   }

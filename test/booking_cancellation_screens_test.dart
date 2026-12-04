@@ -277,7 +277,7 @@ void main() {
       expect(find.text('Cancellation Fee'), findsOneWidget);
       expect(find.text('Base Fare Refund'), findsOneWidget);
       expect(find.text('Total Refund Amount'), findsOneWidget);
-      expect(find.text('₹ 8408.00'), findsOneWidget);
+      expect(find.text('₹8,408'), findsOneWidget);
       await tester.pumpWidget(const SizedBox());
     });
 
@@ -451,7 +451,7 @@ void main() {
       await _pump(tester);
       await _pump(tester, const Duration(milliseconds: 1300)); // let the ₹ count-up settle
 
-      expect(find.text('₹ 8408.00'), findsOneWidget);
+      expect(find.text('₹8,408'), findsOneWidget);
       expect(find.text('Track Refund'), findsOneWidget);
 
       // The pill exists in the tree (found above) but a tap on it is

@@ -1,3 +1,4 @@
+import 'package:arobo_app/utils/fare_text.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -446,7 +447,7 @@ class _BookingCancellationSuccessScreenState
                       duration: const Duration(milliseconds: 1200),
                       curve: Curves.easeOutCubic,
                       builder: (_, val, __) => Text(
-                        '₹ ${val.toStringAsFixed(2)}',
+                        FareText.rupees(val),
                         style: AppType.style(
                           16.sp,
                           w: FontWeight.w800,

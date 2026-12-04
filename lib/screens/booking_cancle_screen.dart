@@ -1,3 +1,4 @@
+import 'package:arobo_app/utils/fare_text.dart';
 import 'package:arobo_app/freezed_models/booking/cancellation_data_model.dart';
 import 'package:arobo_app/models/treaks/booking_cancelled_modal.dart';
 import 'package:arobo_app/screens/booking_cancellation_success_screen.dart';
@@ -790,7 +791,7 @@ class _BookingsCancelScreenState extends State<BookingsCancelScreen>
           builder: (_, val, __) {
             final display = amount < 0
                 ? "- ₹ ${val.toStringAsFixed(2)}"
-                : "₹ ${val.toStringAsFixed(2)}";
+                : FareText.rupees(val);
             return Text(
               display,
               style: AppType.style(
@@ -1176,7 +1177,7 @@ class _BookingsCancelScreenState extends State<BookingsCancelScreen>
       builder: (_, __) {
         final t = Curves.easeOutCubic.transform(_refundCountController.value);
         return Text(
-          "₹ ${(value * t).toStringAsFixed(2)}",
+          FareText.rupees(value * t),
           style: AppType.style(fontSize, w: fontWeight, color: color),
         );
       },

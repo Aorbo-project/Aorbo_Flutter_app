@@ -1,3 +1,4 @@
+import 'package:arobo_app/utils/fare_text.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:sizer/sizer.dart';
@@ -530,7 +531,7 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
               SizedBox(height: 1.2.h),
               Text('REFUND AMOUNT', style: AppType.style(FontSize.s8, w: FontWeight.w700, color: AppColors.inkLight, letterSpacing: 0.5)),
               SizedBox(height: 0.3.h),
-              Text('₹${data.refundAmount!.toStringAsFixed(0)}', style: AppType.style(FontSize.s10, w: FontWeight.w600, color: AppColors.ink)),
+              Text(FareText.rupees(data.refundAmount), style: AppType.style(FontSize.s10, w: FontWeight.w600, color: AppColors.ink)),
             ],
           ],
         ),
@@ -559,7 +560,7 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
           if (refund.refund != null) ...[
             Text('ESTIMATED REFUND', style: AppType.style(FontSize.s8, w: FontWeight.w700, color: AppColors.inkLight, letterSpacing: 0.5)),
             SizedBox(height: 0.3.h),
-            Text('₹${refund.refund!.toStringAsFixed(0)}', style: AppType.style(FontSize.s10, w: FontWeight.w600, color: AppColors.success)),
+            Text(FareText.rupees(refund.refund), style: AppType.style(FontSize.s10, w: FontWeight.w600, color: AppColors.success)),
           ],
           if (refund.message != null) ...[
             SizedBox(height: 1.2.h),

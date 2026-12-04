@@ -1,3 +1,4 @@
+import 'package:arobo_app/utils/fare_text.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -1207,7 +1208,7 @@ class _ReferState extends State<refer> with TickerProviderStateMixin {
             Expanded(
               child: _summaryCard(
                 label: 'Total Earned',
-                value: '₹${stats.totalEarned.toStringAsFixed(0)}',
+                value: FareText.rupees(stats.totalEarned),
                 icon: Icons.account_balance_wallet_rounded,
                 colors: [const Color(0xFF52C4A0), const Color(0xFF38A8D8)],
               ),
@@ -1330,7 +1331,7 @@ class _ReferState extends State<refer> with TickerProviderStateMixin {
     final rewardVal = (entry.rewardValue ?? 0);
     final rewardStr = (entry.rewardIsPercent ?? false)
         ? '${rewardVal.toStringAsFixed(0)}%'
-        : '₹${rewardVal.toStringAsFixed(0)}';
+        : FareText.rupees(rewardVal);
 
     return Container(
       padding: EdgeInsets.all(4.w),

@@ -1751,7 +1751,7 @@ class _TravellerInformationScreenState extends State<TravellerInformationScreen>
                           text: TextSpan(
                             children: [
                               TextSpan(
-                                text: '₹ ',
+                                text: '₹',
                                 style: AppType.style(
                                   14.sp,
                                   w: FontWeight.w600,
