@@ -28,6 +28,7 @@ import '../repository/network_url.dart';
 import 'package:arobo_app/theme/app_tokens.dart';
 import 'package:arobo_app/theme/app_typography.dart';
 import 'package:arobo_app/widgets/pickup_pin.dart';
+import 'package:arobo_app/utils/policy_points.dart';
 import 'package:arobo_app/utils/city_price.dart';
 import 'package:arobo_app/utils/fare_text.dart';
 import 'package:arobo_app/utils/trek_discount.dart';
@@ -1753,69 +1754,111 @@ class _TrekDetailsScreenState extends State<TrekDetailsScreen> {
     );
   }
 
-  Widget _buildOtherPoliciesTab() {
-    final rules = _trekC.trekDetailData.value.trekkingRules;
-    final emergency = _trekC.trekDetailData.value.emergencyProtocols;
-    final notes = _trekC.trekDetailData.value.organizerNotes;
+  // Organiser rules, safety steps and notes (owner, 4 Dec 2026): the page's own look, each point on its own
+  // line, the first three shown, "View all" opens the rest and "Show less" closes them.
+  final Set<String> _openPolicies = {};
+  static const int _policyPreview = 3;
 
-    if ((rules == null || rules.isEmpty) &&
-        (emergency == null || emergency.isEmpty) &&
-        (notes == null || notes.isEmpty)) {
-      return const SizedBox.shrink();
-    }
+  Widget _buildOtherPoliciesTab() {
+    final t = _trekC.trekDetailData.value;
+    final blocks = [
+      ('Trekking Rules', policyPoints(t.trekkingRules)),
+      ('Emergency Protocols', policyPoints(t.emergencyProtocols)),
+      ('Organizer Notes', policyPoints(t.organizerNotes)),
+    ].where((b) => b.$2.isNotEmpty).toList();
+    if (blocks.isEmpty) return const SizedBox.shrink();
 
     return _card(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _sectionHeader('Other Policies', Icons.policy_outlined),
-          SizedBox(height: 2.h),
-          if (rules != null && rules.isNotEmpty)
-            _buildPolicyBlock('Trekking Rules', rules),
-          if (emergency != null && emergency.isNotEmpty)
-            _buildPolicyBlock('Emergency Protocols', emergency),
-          if (notes != null && notes.isNotEmpty)
-            _buildPolicyBlock('Organizer Notes', notes),
+          SizedBox(height: 1.2.h),
+          for (var i = 0; i < blocks.length; i++) ...[
+            if (i > 0) const Divider(height: 28, thickness: 1, color: TrekPageColors.line),
+            _buildPolicyBlock(blocks[i].$1, blocks[i].$2),
+          ],
         ],
       ),
     );
   }
 
-  Widget _buildPolicyBlock(String title, String content) {
-    return Container(
-      margin: EdgeInsets.only(bottom: 2.h),
-      padding: EdgeInsets.all(4.w),
-      decoration: BoxDecoration(
-        color: _C.softTint,
-        borderRadius: BorderRadius.circular(3.w),
-        border: Border.all(color: _C.brand.withValues(alpha: 0.12)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(_getIconForPolicy(title), size: 4.5.w, color: _C.brand),
-              SizedBox(width: 2.w),
-              Text(
+  Widget _buildPolicyBlock(String title, List<String> points) {
+    final open = _openPolicies.contains(title);
+    final shown = open ? points : points.take(_policyPreview).toList();
+    final more = points.length - _policyPreview;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Container(
+              width: 30,
+              height: 30,
+              decoration: const BoxDecoration(color: TrekPageColors.forestSoft, shape: BoxShape.circle),
+              child: Icon(_getIconForPolicy(title), size: 16, color: TrekPageColors.forestDeep),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
                 title,
                 textScaler: const TextScaler.linear(1.0),
-                style: AppType.style(
-                  11.0.sp,
-                  w: FontWeight.w600,
-                  color: _C.brand,
-                ),
+                style: AppType.style(11.5.sp, w: FontWeight.w700, color: TrekPageColors.ink),
               ),
-            ],
+            ),
+          ],
+        ),
+        SizedBox(height: 1.4.h),
+        for (var i = 0; i < shown.length; i++)
+          Padding(
+            padding: EdgeInsets.only(bottom: 1.1.h),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  width: 20,
+                  height: 20,
+                  margin: const EdgeInsets.only(top: 1),
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(color: TrekPageColors.bg, borderRadius: BorderRadius.circular(6)),
+                  child: Text(
+                    '${i + 1}',
+                    textScaler: const TextScaler.linear(1.0),
+                    style: AppType.style(8.0.sp, w: FontWeight.w700, color: TrekPageColors.forestDeep),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    shown[i],
+                    textScaler: const TextScaler.linear(1.0),
+                    style: AppType.style(10.0.sp, color: TrekPageColors.inkMid, height: 1.5),
+                  ),
+                ),
+              ],
+            ),
           ),
-          SizedBox(height: 1.h),
-          Text(
-            content,
-            textScaler: const TextScaler.linear(1.0),
-            style: AppType.style(9.0.sp, color: _C.inkMid, height: 1.6),
+        if (more > 0)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton(
+              style: TextButton.styleFrom(padding: const EdgeInsets.only(left: 30), minimumSize: const Size(0, 40)),
+              onPressed: () => setState(() => open ? _openPolicies.remove(title) : _openPolicies.add(title)),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    open ? 'Show less' : 'View all ${points.length}',
+                    textScaler: const TextScaler.linear(1.0),
+                    style: AppType.style(10.0.sp, w: FontWeight.w600, color: TrekPageColors.forestDeep),
+                  ),
+                  const SizedBox(width: 4),
+                  Icon(open ? Icons.keyboard_arrow_up_rounded : Icons.keyboard_arrow_down_rounded, size: 20, color: TrekPageColors.forestDeep),
+                ],
+              ),
+            ),
           ),
-        ],
-      ),
+      ],
     );
   }
 }
