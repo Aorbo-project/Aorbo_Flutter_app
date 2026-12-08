@@ -152,8 +152,26 @@
       document.body.style.background = "transparent";
     }
   </script>
+  <style id="aorbo-loader-style">
+    /* Our logo + a spinner while the app loads (8 Dec 2026): the native splash picture is
+       empty on purpose (Android), so the web page was a plain yellow screen for seconds. */
+    #aorbo-loader { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px; background: #FEF200; z-index: 0; }
+    #aorbo-loader img { width: 200px; height: auto; }
+    #aorbo-loader .aorbo-spin { width: 28px; height: 28px; border: 3px solid rgba(0,0,0,.25); border-top-color: #000; border-radius: 50%; animation: aorbo-spin .8s linear infinite; }
+    @keyframes aorbo-spin { to { transform: rotate(360deg); } }
+  </style>
 </head>
 <body>
+  <div id="aorbo-loader" role="progressbar" aria-label="Loading AORBO Treks">
+    <img src="splash/aorbo-logo.png" width="200" height="56" alt="AORBO Treks">
+    <div class="aorbo-spin"></div>
+  </div>
+  <script>
+    window.addEventListener("flutter-first-frame", function () {
+      var l = document.getElementById("aorbo-loader"); if (l) l.remove();
+      document.body.style.background = "transparent";
+    });
+  </script>
   <picture id="splash">
       <source srcset="splash/img/light-1x.png 1x, splash/img/light-2x.png 2x, splash/img/light-3x.png 3x, splash/img/light-4x.png 4x" media="(prefers-color-scheme: light)">
       <source srcset="splash/img/dark-1x.png 1x, splash/img/dark-2x.png 2x, splash/img/dark-3x.png 3x, splash/img/dark-4x.png 4x" media="(prefers-color-scheme: dark)">

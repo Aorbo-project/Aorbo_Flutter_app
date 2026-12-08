@@ -47,6 +47,12 @@ const double kViewportMinWidth = 320;
 const double kViewportMaxWidth = 500;
 const double kViewportMinHeight = 560;
 
+/// Web on a computer (8 Dec 2026): the canvas keeps a phone's shape — at most
+/// half as wide as it is tall — so a short, wide laptop window gets a phone
+/// (~365 x 730), not a 500 x 730 box where every `sizer` size came out too big
+/// and squashed. Android passes null: tablets are unchanged.
+const double kWebPhoneWidthPerHeight = 0.5;
+
 /// Screens this wide on their SHORT side are "large" (Android's own threshold).
 const double kLargeScreenShortestSide = 600;
 
@@ -56,6 +62,7 @@ ViewportPlan planViewport(
   double minWidth = kViewportMinWidth,
   double maxWidth = kViewportMaxWidth,
   double minHeight = kViewportMinHeight,
+  double? maxWidthPerHeight,
 }) {
   final w = window.width;
   final h = window.height;
@@ -66,7 +73,10 @@ ViewportPlan planViewport(
   if (w >= minWidth && w <= maxWidth && h >= minHeight) {
     return ViewportPlan(width: w, height: h, scale: 1, passThrough: true);
   }
-  final canvasW = w.clamp(minWidth, maxWidth).toDouble();
+  var canvasW = w.clamp(minWidth, maxWidth).toDouble();
+  if (maxWidthPerHeight != null) {
+    canvasW = math.max(minWidth, math.min(canvasW, math.max(h, minHeight) * maxWidthPerHeight));
+  }
   // Narrower than a phone: draw at phone width, scale down.
   var scale = w < minWidth ? w / minWidth : 1.0;
   var canvasH = h / scale;
@@ -88,12 +98,15 @@ List<DeviceOrientation> orientationsFor(Size screen) =>
     isLargeScreen(screen) ? const <DeviceOrientation>[] : const [DeviceOrientation.portraitUp];
 
 class AppViewport extends StatefulWidget {
-  const AppViewport({super.key, required this.child, this.background = const Color(0xFFE9EDF0)});
+  const AppViewport({super.key, required this.child, this.background = const Color(0xFFE9EDF0), this.maxWidthPerHeight});
 
   final Widget child;
 
   /// Colour around the canvas on a wide / scaled window.
   final Color background;
+
+  /// Keep the canvas phone-shaped (web on a computer); null = Android's rule.
+  final double? maxWidthPerHeight;
 
   @override
   State<AppViewport> createState() => _AppViewportState();
@@ -118,7 +131,7 @@ class _AppViewportState extends State<AppViewport> {
     _applyOrientation(mq.size);
     return LayoutBuilder(
       builder: (context, constraints) {
-        final plan = planViewport(Size(constraints.maxWidth, constraints.maxHeight));
+        final plan = planViewport(Size(constraints.maxWidth, constraints.maxHeight), maxWidthPerHeight: widget.maxWidthPerHeight);
         if (plan.passThrough) return widget.child;
         final s = plan.scale;
         // Insets in canvas units; side insets only matter when the canvas

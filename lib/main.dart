@@ -318,9 +318,13 @@ class MyApp extends StatelessWidget {
     // Tablets, foldables and split-screen get a phone-shaped canvas
     // (lib/layout/app_viewport.dart); phones are drawn exactly as before.
     return AppViewport(
+      // Web on a computer: a phone-shaped canvas (lib/layout/app_viewport.dart).
+      maxWidthPerHeight: AppPlatform.isWeb ? kWebPhoneWidthPerHeight : null,
       child: Sizer(
       builder: (context, orientation, deviceType) {
         return GetMaterialApp(
+          // Browser tab name on web (was the bare address); Android's recent-apps label.
+          title: 'AORBO Treks',
           debugShowCheckedModeBanner: false,
           theme: AppTheme.lightTheme,
           initialRoute: '/',

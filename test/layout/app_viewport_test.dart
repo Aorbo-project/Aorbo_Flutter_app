@@ -51,6 +51,20 @@ void main() {
       expect(narrow.height * narrow.scale, lessThanOrEqualTo(800 + 1e-9));
     });
 
+    test('web on a computer: a phone-shaped canvas (at most half as wide as tall)', () {
+      final laptop = planViewport(const Size(1536, 730), maxWidthPerHeight: kWebPhoneWidthPerHeight);
+      expect([laptop.width, laptop.height, laptop.scale], [365, 730, 1]);
+      final tall = planViewport(const Size(1920, 1300), maxWidthPerHeight: kWebPhoneWidthPerHeight);
+      expect(tall.width, 500); // still capped at the phone maximum
+      final short = planViewport(const Size(1366, 600), maxWidthPerHeight: kWebPhoneWidthPerHeight);
+      expect([short.width, short.height, short.scale], [320, 600, 1]); // never under phone width
+      final low = planViewport(const Size(1280, 400), maxWidthPerHeight: kWebPhoneWidthPerHeight);
+      expect(low.height * low.scale, closeTo(400, 1e-9)); // short window: scaled down, whole
+      // A phone's own browser is untouched; Android (no ratio) is unchanged.
+      expect(planViewport(const Size(390, 740), maxWidthPerHeight: kWebPhoneWidthPerHeight).passThrough, isTrue);
+      expect(planViewport(const Size(1280, 800)).width, 500);
+    });
+
     test('never larger than the window; degenerate sizes pass through', () {
       for (final s in const [Size(2000, 300), Size(200, 200), Size(330, 559), Size(501, 559), Size(5000, 5000)]) {
         final p = planViewport(s);
