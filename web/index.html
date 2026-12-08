@@ -193,7 +193,9 @@
     .aorbo-qr { display: block; width: 160px; height: 160px; margin: 0 0 12px; padding: 10px; border-radius: 14px; background: #fff; box-shadow: 0 10px 30px rgba(22, 24, 29, 0.08); }
     .aorbo-side a { color: #16181d; }
     .aorbo-links { font-size: 14px; }
-    #app-host { position: relative; flex: none; width: clamp(360px, 50vh, 460px); height: 100%; background: #fff; box-shadow: 0 18px 44px rgba(22, 24, 29, 0.14); }
+    /* Owner, 8 Dec 2026: rounded phone edges, not a flat strip cut by the window. */
+    #app-frame { flex: none; align-self: center; height: calc(100% - 32px); padding: 8px; border-radius: 42px; background: #16181d; box-shadow: 0 18px 44px rgba(22, 24, 29, 0.18); }
+    #app-host { position: relative; width: clamp(360px, calc((100vh - 48px) * 0.5), 440px); height: 100%; overflow: hidden; border-radius: 34px; background: #fff; }
     @media (max-width: 1199.98px) { .aorbo-side--right { flex: 0 0 4vw; padding: 0; } .aorbo-side--right > * { display: none; } }
   </style>
 </head>
@@ -215,7 +217,7 @@
         </ul>
       </div>
     </aside>
-    <div id="app-host"></div>
+    <div id="app-frame"><div id="app-host"></div></div>
     <aside class="aorbo-side aorbo-side--right">
       <div class="aorbo-side__inner">
         <h2>Continue on your phone</h2>
