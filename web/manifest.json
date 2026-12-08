@@ -1,11 +1,11 @@
 {
-    "name": "arobo_app",
-    "short_name": "arobo_app",
+    "name": "AORBO Treks",
+    "short_name": "AORBO Treks",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#FEF200",
+    "theme_color": "#FEF200",
+    "description": "Book treks and trips across India with AORBO Treks.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

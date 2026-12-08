@@ -16,19 +16,34 @@
 
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="description" content="A new Flutter project.">
+  <meta name="description" content="Book treks and trips across India with AORBO Treks.">
 
   <!-- iOS meta tags & icons -->
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <meta name="apple-mobile-web-app-title" content="arobo_app">
+  <meta name="apple-mobile-web-app-title" content="AORBO Treks">
   <link rel="apple-touch-icon" href="icons/Icon-192.png">
 
   <!-- Favicon -->
   <link rel="icon" type="image/png" href="favicon.png">
 
-  <title>arobo_app</title>
+  <title>AORBO Treks</title>
   <link rel="manifest" href="manifest.json">
+
+  <!-- Fonts start downloading at once, next to the app code (8 Dec 2026): Flutter waits for
+       them before the first screen but only asks for them after its code has started (~3 s
+       later on a slow phone). Keep in step with pubspec.yaml fonts; a wrong line only wastes
+       a download. Low priority so the app code still comes first. -->
+  <link rel="preload" href="assets/FontManifest.json" as="fetch" crossorigin>
+  <link rel="preload" href="assets/fonts/MaterialIcons-Regular.otf" as="fetch" crossorigin fetchpriority="low">
+  <link rel="preload" href="assets/assets/fonts/poppins/Poppins-Light.ttf" as="fetch" crossorigin fetchpriority="low">
+  <link rel="preload" href="assets/assets/fonts/poppins/Poppins-Regular.ttf" as="fetch" crossorigin fetchpriority="low">
+  <link rel="preload" href="assets/assets/fonts/poppins/Poppins-Medium.ttf" as="fetch" crossorigin fetchpriority="low">
+  <link rel="preload" href="assets/assets/fonts/poppins/Poppins-SemiBold.ttf" as="fetch" crossorigin fetchpriority="low">
+  <link rel="preload" href="assets/assets/fonts/poppins/Poppins-Bold.ttf" as="fetch" crossorigin fetchpriority="low">
+  <link rel="preload" href="assets/assets/fonts/poppins/Poppins-Italic.ttf" as="fetch" crossorigin fetchpriority="low">
+  <link rel="preload" href="https://fonts.gstatic.com/s/roboto/v32/KFOmCnqEu92Fr1Me4GZLCzYlKw.woff2" as="fetch" crossorigin fetchpriority="low"><!-- Flutter engine fallback font (changes with a Flutter upgrade) -->
+  <link rel="preload" href="assets/assets/google_fonts/SairaStencilOne-Regular.ttf" as="fetch" crossorigin fetchpriority="low">
   
   
   <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport">
