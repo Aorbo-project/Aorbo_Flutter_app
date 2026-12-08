@@ -9,7 +9,6 @@
 
 import 'dart:async';
 import 'dart:collection';
-import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -19,6 +18,7 @@ import 'package:sizer/sizer.dart';
 import '../repository/friendly_error.dart';
 import '../theme/app_tokens.dart';
 import '../theme/app_typography.dart';
+import 'package:arobo_app/services/crash_log.dart';
 
 enum FeedbackKind { success, error, warning, info }
 
@@ -99,7 +99,7 @@ class AppFeedback {
 
   static void _logHidden(FeedbackKind kind, String raw) {
     try {
-      FirebaseCrashlytics.instance.log('Toast hidden (${kind.name}): $raw');
+      CrashLog.instance?.log('Toast hidden (${kind.name}): $raw');
     } catch (_) {
       debugPrint('AppFeedback hid (${kind.name}): $raw');
     }
@@ -119,7 +119,7 @@ class AppFeedback {
     final req = _queue.removeFirst();
     if (kDebugMode) debugPrint('AppFeedback: ${req.message}');
     try {
-      FirebaseCrashlytics.instance.log(
+      CrashLog.instance?.log(
         'Toast (${req.kind.name}): ${req.message}',
       );
     } catch (_) {

@@ -11,10 +11,10 @@ import 'package:arobo_app/main.dart' show sp;
 import 'package:arobo_app/repository/repository.dart';
 import 'package:arobo_app/security/device_key_service.dart';
 import 'package:arobo_app/services/push_router.dart';
-import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
+import 'package:arobo_app/services/crash_log.dart';
 
 /// Ends the signed-in person's session on this phone. The one path for the
 /// Logout button, the server signing the user out (401 / 403
@@ -70,7 +70,7 @@ class SessionTeardown {
         }
       }
     }
-    await _quietly(() => FirebaseCrashlytics.instance.setUserIdentifier(''));
+    await _quietly(() async => CrashLog.instance?.setUserIdentifier(''));
     await _quietly(DeviceKeyService.instance.reset);
     await _quietly(deleteFcmToken);
   }

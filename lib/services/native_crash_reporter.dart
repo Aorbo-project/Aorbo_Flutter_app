@@ -1,10 +1,10 @@
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 import 'crash_report_service.dart';
+import 'package:arobo_app/platform/app_platform.dart';
 
 /// An Android-level (Java / Kotlin) crash, recorded by NativeCrashRecorder.kt
 /// when it happened and sent here on the next launch (16 Oct 2026). Flutter
@@ -46,7 +46,7 @@ class NativeCrashReporter {
     Future<String?> Function()? take,
     Future<void> Function(Object error, StackTrace stack)? send,
   }) async {
-    if (take == null && (kIsWeb || !Platform.isAndroid)) return;
+    if (take == null && !AppPlatform.isAndroidApp) return;
     try {
       final raw = await (take ?? () => _channel.invokeMethod<String>('takePendingCrash'))();
       final crash = parse(raw);

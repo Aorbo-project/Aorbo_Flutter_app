@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:io';
 import 'dart:ui';
 
 import 'package:arobo_app/app_update/app_update_gate.dart';
@@ -17,7 +16,6 @@ import 'package:arobo_app/services/push_router.dart';
 import 'package:arobo_app/utils/Preferences.dart';
 import 'package:arobo_app/utils/app_theme.dart';
 import 'package:firebase_core/firebase_core.dart';
-import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -34,6 +32,8 @@ import 'utils/shared_preferences.dart';
 import 'package:arobo_app/integrity/play_integrity_service.dart';
 import 'package:arobo_app/security/security_config.dart';
 import 'package:arobo_app/security/security_guard.dart';
+import 'package:arobo_app/platform/app_platform.dart';
+import 'package:arobo_app/services/crash_log.dart';
 
 // Android calls this by name in a background isolate. Without the entry-point mark the
 // release build drops it (20 Nov 2026, iQOO log: "NoSuchMethodError: No top-level getter
@@ -112,9 +112,11 @@ void main() async {
     // Firebase may not be initialized yet this early in the timeline now —
     // guard so a startup-time error doesn't throw again inside its own
     // handler.
-    try {
-      FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
-    } catch (_) {}
+    if (!AppPlatform.isWeb) {
+      try {
+        CrashLog.instance?.recordError(error, stack, fatal: true);
+      } catch (_) {}
+    }
     // Mirrors into Aorbo's own admin panel (Admin > Crash Analytics) so
     // customer app crashes show up next to vendor/admin web ones instead of
     // only being visible in the separate Firebase console. Never awaited —
@@ -155,9 +157,12 @@ void main() async {
 
 Future<void> _bootstrap() async {
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-  await FirebaseCrashlytics.instance.setCrashlyticsCollectionEnabled(!kDebugMode);
+  // Crashlytics has no web version: the web app reports to our own admin panel only.
+  if (!AppPlatform.isWeb) {
+    await CrashLog.instance?.setCrashlyticsCollectionEnabled(!kDebugMode);
+  }
   FlutterError.onError = (FlutterErrorDetails details) {
-    FirebaseCrashlytics.instance.recordFlutterFatalError(details);
+    if (!AppPlatform.isWeb) CrashLog.instance?.recordFlutterFatalError(details);
     // Same admin-panel mirror as the PlatformDispatcher handler above, for
     // errors Flutter's own framework catches (widget build/layout/paint)
     // rather than uncaught async ones.
@@ -209,6 +214,10 @@ void _deferredInit() {
         .start(isLoggedIn: () => sp?.getBool(SpUtil.isLoggedIn) == true)
         .catchError((Object e) => debugPrint('ReferralLinkCapture failed: $e'));
 
+    // The web app (8 Dec 2026): no ads, no push yet (a browser asks for notifications
+    // only after the person chooses it; iPhone needs Add to Home Screen first).
+    if (AppPlatform.isWeb) return;
+
     // AdMob — off the critical path. Real ads in release builds (AdConfig.useRealAds); the test devices get test ads.
     // UMP consent is resolved first; nothing requests an ad until
     // AdConsentService.instance.canRequestAds is true.
@@ -240,7 +249,7 @@ void _deferredInit() {
       debugPrint('Notification permission request failed: $e');
     }
 
-    if (!Platform.isIOS) {
+    if (!AppPlatform.isIOSApp) {
       FirebaseMessaging.onBackgroundMessage(
         _firebaseMessagingBackgroundHandler,
       );
@@ -253,7 +262,7 @@ void _deferredInit() {
     }
 
     FirebaseMessaging.onMessage.listen((RemoteMessage message) async {
-      if (Platform.isIOS) return;
+      if (AppPlatform.isIOSApp) return;
 
       final notification = message.notification;
       final title = notification?.title ?? message.data['title'];
@@ -344,7 +353,7 @@ class MyApp extends StatelessWidget {
             // which in release mode renders as a blank gray ErrorWidget —
             // this guard is what keeps that from ever surfacing to the user.
             try {
-              FirebaseCrashlytics.instance.log('Screen: $screen');
+              CrashLog.instance?.log('Screen: $screen');
             } catch (_) {}
           },
         );

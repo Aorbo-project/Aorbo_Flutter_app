@@ -5,7 +5,6 @@ import 'package:arobo_app/controller/dashboard_controller.dart';
 import 'package:arobo_app/screens/booking_upcoming_screen.dart';
 import 'package:arobo_app/theme/app_tokens.dart';
 import 'package:arobo_app/theme/app_typography.dart';
-import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
@@ -20,6 +19,7 @@ import 'package:arobo_app/widgets/tap_target.dart';
 import '../utils/screen_constants.dart'; // FontSize
 import '../offline_ticket/offline_ticket.dart';
 import 'package:arobo_app/utils/fare_text.dart';
+import 'package:arobo_app/services/crash_log.dart';
 
 // ─────────────────────────────────────────────
 //  DESIGN TOKENS — aligned with CommonBookedCard
@@ -244,7 +244,7 @@ class _BookingsScreenState extends State<BookingsScreen>
   }
 
   void _enterFailedMode() {
-    FirebaseCrashlytics.instance.log('Bookings: failed payments opened');
+    CrashLog.instance?.log('Bookings: failed payments opened');
     _dashboardC.selectedFilter.value = 'Failed Payments';
     _dashboardC.getFailedBookingAttempts();
   }
@@ -2633,7 +2633,7 @@ class _BookingsScreenState extends State<BookingsScreen>
 
   // ── FILTER SHEET — Status → Search by calendar → Destination ────────────
   void _showFilterSheet() {
-    FirebaseCrashlytics.instance.log('Bookings: filter sheet opened');
+    CrashLog.instance?.log('Bookings: filter sheet opened');
 
     final draft = _filters.copy();
     final now = DateTime.now();
@@ -2872,7 +2872,7 @@ class _BookingsScreenState extends State<BookingsScreen>
                             ..clear()
                             ..addAll(draft.statuses);
                         });
-                        FirebaseCrashlytics.instance.log(
+                        CrashLog.instance?.log(
                           'Bookings: ${_filters.activeCount} filter(s) applied',
                         );
                       },

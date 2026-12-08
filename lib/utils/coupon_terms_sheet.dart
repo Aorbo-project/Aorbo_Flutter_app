@@ -1,4 +1,3 @@
-import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:sizer/sizer.dart';
@@ -7,6 +6,7 @@ import '../models/coupon_code/coupon_code_model.dart';
 import 'ist_date_utils.dart';
 import 'package:arobo_app/theme/app_typography.dart';
 import 'package:arobo_app/widgets/tap_target.dart';
+import 'package:arobo_app/services/crash_log.dart';
 
 const Color _accentStart = Color(0xFFE8925A);
 const Color _accentEnd = Color(0xFFF4C68A);
@@ -26,7 +26,7 @@ const Color _inkSoft = Color(0xFF6B6B7B);
 /// a short T&C list previously left a large empty gap below the card,
 /// showing the scrim through it.
 void showCouponTermsSheet(BuildContext context, CouponCardData? coupon) {
-  FirebaseCrashlytics.instance.log('Popup: Coupon terms sheet');
+  CrashLog.instance?.log('Popup: Coupon terms sheet');
   showModalBottomSheet(
     context: context,
     isScrollControlled: true,

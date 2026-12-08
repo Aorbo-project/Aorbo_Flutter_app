@@ -4,6 +4,7 @@ import 'package:arobo_app/integrity/play_integrity_service.dart';
 import 'package:arobo_app/integrity/request_hash.dart';
 import 'package:arobo_app/security/device_risk_service.dart';
 import 'package:dio/dio.dart';
+import 'package:arobo_app/platform/app_platform.dart';
 
 /// Endpoints the backend gates with requirePlayIntegrity (keep in sync with
 /// Backend/routes/v1/*: customerAuthRoutes, secureBookingRoutes,
@@ -70,6 +71,10 @@ class IntegrityInterceptor extends Interceptor {
     RequestOptions options,
     RequestInterceptorHandler handler,
   ) async {
+    // The web app has no Play Integrity: it sends none of these headers, and the
+    // server's rule for browsers decides (a browser may only send the headers the
+    // server's CORS list allows).
+    if (AppPlatform.isWeb) return handler.next(options);
     final path = options.uri.path;
     if (!IntegrityProtectedPaths.matches(options.method, path)) {
       return handler.next(options);

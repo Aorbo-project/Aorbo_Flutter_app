@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 import 'install_id.dart';
+import 'package:arobo_app/platform/app_platform.dart';
 
 /// This build's version, as the backend's force-update gate reads it.
 ///
@@ -63,7 +64,7 @@ class AppVersionInfo {
 
   /// Headers for one-off clients; empty before [load].
   static Map<String, String> get currentHeaders =>
-      _current?.headers ?? const {};
+      AppPlatform.isWeb ? const {} : (_current?.headers ?? const {});
 
   @visibleForTesting
   static set current(AppVersionInfo? value) => _current = value;
@@ -106,6 +107,12 @@ class AppVersionHeadersInterceptor extends Interceptor {
 
   @override
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
+    // The web app sends no app-build hints: the server treats it as a browser
+    // (never an "update the app" answer), and no extra CORS headers are needed.
+    if (AppPlatform.isWeb) {
+      handler.next(options);
+      return;
+    }
     try {
       final info = _info();
       if (info != null) options.headers.addAll(info.headers);

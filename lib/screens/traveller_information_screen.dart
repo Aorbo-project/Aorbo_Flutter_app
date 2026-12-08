@@ -3,7 +3,6 @@ import 'dart:math';
 import 'package:arobo_app/freezed_models/booking/booking_data_model.dart';
 import 'package:arobo_app/screens/coupon_code_screen.dart';
 import 'package:arobo_app/screens/payment_processing_screen.dart';
-import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -34,6 +33,7 @@ import 'package:arobo_app/utils/trek_departure.dart';
 import 'package:arobo_app/utils/input_rules.dart';
 import 'package:arobo_app/utils/fare_text.dart';
 import 'package:arobo_app/utils/flexible_policy.dart';
+import 'package:arobo_app/services/crash_log.dart';
 
 // ─────────────────────────────────────────────
 //  DESIGN TOKENS
@@ -1690,7 +1690,7 @@ class _TravellerInformationScreenState extends State<TravellerInformationScreen>
                           success: (r) => r as CalculateFareResponseModel,
                           orElse: () => null,
                         );
-                    FirebaseCrashlytics.instance.log(
+                    CrashLog.instance?.log(
                       'Popup: Fare breakdown sheet (traveller info)',
                     );
                     showModalBottomSheet(

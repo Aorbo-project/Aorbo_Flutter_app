@@ -39,7 +39,7 @@ import 'package:intl/intl.dart';
 import 'package:get/get.dart';
 import 'package:lottie/lottie.dart';
 import 'dart:async';
-import 'package:flutter_touch_ripple/flutter_touch_ripple.dart';
+import 'package:arobo_app/widgets/app_touch_ripple.dart';
 import 'package:shimmer_ai/shimmer_ai.dart';
 import 'package:sizer/sizer.dart';
 import 'package:arobo_app/utils/custom_snackbar.dart';
@@ -1425,7 +1425,7 @@ class _DashboardState extends State<Dashboard> with TickerProviderStateMixin {
           ],
         ),
         Positioned.fill(
-          child: TouchRipple(
+          child: AppTouchRipple(
             rippleColor: ht.accent.withValues(alpha: 0.08),
             onTap: onTap,
             child: const SizedBox.expand(),
@@ -3048,7 +3048,7 @@ class _ThemedChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final disabled = onTap == null;
 
-    return TouchRipple(
+    return AppTouchRipple(
       rippleColor: accent.withValues(alpha: 0.08),
       onTap: onTap,
       child: AnimatedOpacity(
@@ -3282,7 +3282,7 @@ class _NotifyMeSheetState extends State<_NotifyMeSheet>
             // Close button
             SizedBox(
               width: double.infinity,
-              child: TouchRipple(
+              child: AppTouchRipple(
                 rippleColor: ht.accent.withValues(alpha: 0.08),
                 onTap: () {
                   _autoCloseTimer?.cancel();

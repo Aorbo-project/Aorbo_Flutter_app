@@ -1,5 +1,4 @@
 import 'package:arobo_app/utils/fare_text.dart';
-import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -14,6 +13,7 @@ import '../utils/common_images.dart';
 import '../utils/screen_constants.dart';
 import 'package:arobo_app/theme/app_tokens.dart';
 import 'package:arobo_app/theme/app_typography.dart';
+import 'package:arobo_app/services/crash_log.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // BRAND ICONS  — inline SVG (simple-icons paths), so no asset files or
@@ -243,7 +243,7 @@ class _ReferState extends State<refer> with TickerProviderStateMixin {
   void _openShareSheet() {
     final info = c.info;
     if (info == null || (info.shareMessage ?? '').isEmpty) return;
-    FirebaseCrashlytics.instance.log('Popup: Refer & earn share sheet');
+    CrashLog.instance?.log('Popup: Refer & earn share sheet');
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.transparent,

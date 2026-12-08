@@ -1,9 +1,9 @@
 import 'dart:async';
-import 'dart:io' show Platform;
 
 import 'package:arobo_app/firebase_options.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:arobo_app/platform/app_platform.dart';
 
 /// Outcome of asking the device for an integrity token: exactly one of
 /// [token] / [error] is set. [error] is a stable code (e.g.
@@ -56,7 +56,7 @@ class PlayIntegrityService {
 
   Future<void>? _prepared;
 
-  bool get isSupported => !kIsWeb && Platform.isAndroid;
+  bool get isSupported => AppPlatform.isAndroidApp;
 
   String get _projectNumber => _projectNumberOverride.isNotEmpty
       ? _projectNumberOverride

@@ -70,6 +70,8 @@ dependencies:
   app_links: ^7.2.1
   android_play_install_referrer: ^0.4.0
   in_app_review: ^2.0.12
+  # The web app's Razorpay checkout (lib/payment/razorpay_checkout_web.dart).
+  web: ^1.1.1
 
 dev_dependencies:
   flutter_test:

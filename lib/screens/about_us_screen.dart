@@ -743,9 +743,7 @@ class _ExpandableLinkTileState extends State<_ExpandableLinkTile>
       children: [
         InkWell(
           onTap: url != null
-              ? () => Get.to<void>(
-                  () => AorboWebPageScreen(url: url, title: widget.link.title),
-                )
+              ? () => openAorboWebPage(url, title: widget.link.title)
               : _toggle,
           borderRadius: BorderRadius.circular(8),
           child: Padding(

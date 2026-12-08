@@ -7,6 +7,7 @@ import 'package:share_plus/share_plus.dart';
 import '../freezed_models/booking/booking_history_model.dart';
 import '../utils/ist_date_utils.dart';
 import 'booking_document_service.dart';
+import 'package:arobo_app/platform/app_platform.dart';
 
 /// Shares a booking the way ticketing apps do: the ticket PDF itself (the
 /// same document the Ticket button opens) with a short note and the app link.
@@ -38,6 +39,11 @@ class TicketShareService {
     final ref = (booking.bookingNumber ?? 'booking')
         .replaceAll(RegExp(r'[^A-Za-z0-9_-]'), '');
     final name = 'Aorbo_Ticket_$ref.pdf';
+    // A browser has no temp folder: the PDF stays in memory (the phone's share sheet
+    // or a download takes it from there).
+    if (AppPlatform.isWeb) {
+      return XFile.fromData(bytes, mimeType: 'application/pdf', name: name);
+    }
     final dir = await getTemporaryDirectory();
     final file = File('${dir.path}/$name');
     await file.writeAsBytes(bytes, flush: true);

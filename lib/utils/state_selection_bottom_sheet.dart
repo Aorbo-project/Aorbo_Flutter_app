@@ -1,4 +1,3 @@
-import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:sizer/sizer.dart';
@@ -8,6 +7,7 @@ import 'package:arobo_app/utils/screen_constants.dart';
 import 'package:arobo_app/theme/app_tokens.dart';
 import 'package:arobo_app/theme/app_typography.dart';
 import 'package:arobo_app/utils/input_rules.dart';
+import 'package:arobo_app/services/crash_log.dart';
 
 /// "Select state of residence" bottom sheet — shared by every screen that
 /// needs a state picker (booking traveller info, account profile edit).
@@ -19,7 +19,7 @@ Future<void> showStateSelectionBottomSheet({
   required int? selectedStateId,
   required ValueChanged<StateListData> onStateSelected,
 }) {
-  FirebaseCrashlytics.instance.log('Popup: State selection sheet');
+  CrashLog.instance?.log('Popup: State selection sheet');
   return showModalBottomSheet(
     context: context,
     isScrollControlled: true,

@@ -1,4 +1,3 @@
-import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
@@ -9,6 +8,7 @@ import '../utils/ist_date_utils.dart';
 import '../utils/shared_preferences.dart';
 import 'package:arobo_app/theme/app_tokens.dart';
 import 'package:arobo_app/theme/app_typography.dart';
+import 'package:arobo_app/services/crash_log.dart';
 
 class RateTrekPopup {
   RateTrekPopup._();
@@ -124,7 +124,7 @@ class RateTrekPopup {
       return;
     }
 
-    FirebaseCrashlytics.instance.log('Popup: Rate trek nag popup');
+    CrashLog.instance?.log('Popup: Rate trek nag popup');
     _overlayEntry = OverlayEntry(
       builder: (ctx) =>
           _RateTrekSidePopup(booking: booking, onClose: _removeOverlay),

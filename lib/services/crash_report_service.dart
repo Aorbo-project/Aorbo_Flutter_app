@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'dart:math';
 
 import 'package:dio/dio.dart';
@@ -10,6 +9,7 @@ import 'package:arobo_app/repository/repository.dart';
 import 'package:arobo_app/security/pinned_http_client.dart';
 import 'package:arobo_app/services/telemetry_gate.dart';
 import 'package:arobo_app/utils/auth_utils.dart';
+import 'package:arobo_app/platform/app_platform.dart';
 
 /// Sends every crash Firebase Crashlytics already sees into Aorbo's own
 /// admin panel too (POST /api/v1/crash-report), so vendor/admin web crashes
@@ -127,7 +127,7 @@ class CrashReportService {
           fatal: fatal,
           screenName: screenFor(screenName),
           sessionId: _sessionId,
-          os: Platform.isIOS ? 'ios' : 'android',
+          os: AppPlatform.name,
           osVersion: osVersion,
           deviceModel: deviceModel,
           appVersion: appVersion,

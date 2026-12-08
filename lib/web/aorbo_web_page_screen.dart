@@ -13,6 +13,17 @@ import '../theme/app_typography.dart';
 import '../utils/screen_constants.dart';
 import 'aorbo_web_policy.dart';
 import '../widgets/tap_target.dart';
+import 'package:arobo_app/platform/app_platform.dart';
+
+/// Opens a page of Aorbo's website: inside the app in the installed apps; in a new
+/// browser tab in the web app (a browser has no WebView; 8 Dec 2026).
+Future<void> openAorboWebPage(String url, {required String title}) async {
+  if (AppPlatform.isWeb) {
+    await launchUrl(Uri.parse(url), webOnlyWindowName: '_blank');
+    return;
+  }
+  await Get.to<void>(() => AorboWebPageScreen(url: url, title: title));
+}
 
 /// A page of Aorbo's website (aorbotreks.com) read inside the app: the legal
 /// documents (Terms, Privacy Policy, User Agreement, Refund Policy) and the

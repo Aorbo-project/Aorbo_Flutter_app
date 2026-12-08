@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:io' show Platform;
 
 import 'package:arobo_app/app_update/app_version_info.dart';
 import 'package:arobo_app/repository/network_url.dart';
@@ -7,6 +6,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:arobo_app/services/telemetry_gate.dart';
+import 'package:arobo_app/platform/app_platform.dart';
 
 /// Runtime tamper detection (RASP) — DeviceSecurityChannel.kt does the checks.
 ///
@@ -43,7 +43,7 @@ class DeviceRiskService {
   List<String> get flags => _flags;
   bool get mustBlock => _flags.any(blockingFlags.contains);
 
-  bool get _isSupported => !kIsWeb && Platform.isAndroid;
+  bool get _isSupported => AppPlatform.isAndroidApp;
 
   /// Scan now (shared if one is already running).
   Future<List<String>> scan() {

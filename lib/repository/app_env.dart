@@ -1,8 +1,11 @@
 class AppEnv {
   // ─── PRODUCTION ──────────────────────────────────────────────────────────────
-  String apiBaseUrl = "https://api.aorbotreks.co.in";
-  String socketUrl  = "https://api.aorbotreks.co.in";
-  String imageUrl   = "https://api.aorbotreks.co.in/";
+  // A test build can point elsewhere: --dart-define=API_BASE_URL=http://localhost:3001
+  // (the web app's local checks, 8 Dec 2026). Release builds never pass it.
+  static const String _api = String.fromEnvironment('API_BASE_URL', defaultValue: "https://api.aorbotreks.co.in");
+  String apiBaseUrl = _api;
+  String socketUrl  = _api;
+  String imageUrl   = "$_api/";
 
   // ─── LOCAL DEVELOPMENT (uncomment to use) ───────────────────────────────────
   // Android emulator uses 10.0.2.2 to reach host machine's localhost.

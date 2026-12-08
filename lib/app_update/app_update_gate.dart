@@ -11,6 +11,7 @@ import 'package:get/get.dart';
 import 'app_update_policy.dart';
 import 'app_version_info.dart';
 import 'update_required_screen.dart';
+import 'package:arobo_app/platform/app_platform.dart';
 
 /// GET version/check for this build. Null when offline or on any error — the
 /// caller fails open (the server enforces the minimum anyway).
@@ -114,6 +115,8 @@ class AppUpdateGate with WidgetsBindingObserver {
   /// Asks the server about this build. Concurrent calls share one request.
   /// Returns the policy, or null when there was no usable answer.
   Future<AppUpdatePolicy?> check() {
+    // The web app is always the newest version: there is nothing to install.
+    if (AppPlatform.isWeb) return Future.value(null);
     _startObserving();
     return _inFlight ??= _runCheck().whenComplete(() => _inFlight = null);
   }

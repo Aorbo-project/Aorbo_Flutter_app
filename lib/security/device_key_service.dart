@@ -1,9 +1,9 @@
 import 'dart:convert';
-import 'dart:io' show Platform;
 
 import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:arobo_app/platform/app_platform.dart';
 
 /// Device-bound session key (Android Keystore, via DeviceSecurityChannel.kt).
 ///
@@ -18,7 +18,7 @@ class DeviceKeyService {
   static const MethodChannel _channel = MethodChannel('com.aorbotreks.app/device_security');
   static const String signatureHeader = 'X-Device-Signature';
 
-  bool get isSupported => !kIsWeb && Platform.isAndroid;
+  bool get isSupported => AppPlatform.isAndroidApp;
 
   /// MUST stay byte-identical to deviceBinding.refreshProofMessage.
   static List<int> refreshProofMessage(String refreshToken) {

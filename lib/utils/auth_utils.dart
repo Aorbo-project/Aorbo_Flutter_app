@@ -1,9 +1,9 @@
-import 'dart:io';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter/foundation.dart';
 import 'package:intl/intl.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'ist_date_utils.dart';
+import 'package:arobo_app/platform/app_platform.dart';
 
 
 
@@ -53,12 +53,12 @@ class AuthUtils {
       return webInfo.userAgent;
     }
 
-    if (Platform.isAndroid) {
+    if (AppPlatform.isAndroidApp) {
       AndroidDeviceInfo androidInfo = await deviceInfo.androidInfo;
       return androidInfo.id;
     }
 
-    if (Platform.isIOS) {
+    if (AppPlatform.isIOSApp) {
       IosDeviceInfo iosInfo = await deviceInfo.iosInfo;
       return iosInfo.identifierForVendor;
     }
@@ -77,12 +77,12 @@ class AuthUtils {
         return webInfo.browserName.name;
       }
 
-      if (Platform.isAndroid) {
+      if (AppPlatform.isAndroidApp) {
         AndroidDeviceInfo androidInfo = await deviceInfo.androidInfo;
         return '${androidInfo.manufacturer} ${androidInfo.model}'.trim();
       }
 
-      if (Platform.isIOS) {
+      if (AppPlatform.isIOSApp) {
         IosDeviceInfo iosInfo = await deviceInfo.iosInfo;
         return iosInfo.utsname.machine;
       }
@@ -97,12 +97,12 @@ class AuthUtils {
     try {
       DeviceInfoPlugin deviceInfo = DeviceInfoPlugin();
 
-      if (Platform.isAndroid) {
+      if (AppPlatform.isAndroidApp) {
         AndroidDeviceInfo androidInfo = await deviceInfo.androidInfo;
         return 'Android ${androidInfo.version.release}';
       }
 
-      if (Platform.isIOS) {
+      if (AppPlatform.isIOSApp) {
         IosDeviceInfo iosInfo = await deviceInfo.iosInfo;
         return 'iOS ${iosInfo.systemVersion}';
       }
@@ -114,8 +114,8 @@ class AuthUtils {
 
   static String getSource() {
     if (kIsWeb) return "web";
-    if (Platform.isAndroid) return "android";
-    if (Platform.isIOS) return "ios";
+    if (AppPlatform.isAndroidApp) return "android";
+    if (AppPlatform.isIOSApp) return "ios";
     return "unknown";
   }
 

@@ -12,7 +12,6 @@ import 'package:arobo_app/screens/booking_upcoming_screen.dart';
 import 'package:arobo_app/screens/dashboard_main.dart';
 import 'package:arobo_app/utils/common_colors.dart';
 import 'package:arobo_app/utils/custom_snackbar.dart';
-import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:lottie/lottie.dart';
@@ -20,6 +19,9 @@ import 'package:razorpay_flutter/razorpay_flutter.dart';
 import 'package:sizer/sizer.dart';
 import 'package:arobo_app/theme/app_tokens.dart';
 import 'package:arobo_app/theme/app_typography.dart';
+import 'package:arobo_app/platform/app_platform.dart';
+import 'package:arobo_app/payment/razorpay_checkout.dart';
+import 'package:arobo_app/services/crash_log.dart';
 
 class _PP {
   static const bg = CommonColors.offWhiteColor;
@@ -95,10 +97,13 @@ class _PaymentProcessingScreenState extends State<PaymentProcessingScreen> {
     super.initState();
     // Scan E10: no screenshots / screen sharing while paying.
     ScreenSecurity.enter();
-    _razorpay = Razorpay();
-    _razorpay.on(Razorpay.EVENT_PAYMENT_SUCCESS, _handlePaymentSuccess);
-    _razorpay.on(Razorpay.EVENT_PAYMENT_ERROR, _handlePaymentError);
-    _razorpay.on(Razorpay.EVENT_EXTERNAL_WALLET, _handleExternalWallet);
+    // The web app has no plugin: it opens Razorpay's website checkout instead.
+    if (!AppPlatform.isWeb) {
+      _razorpay = Razorpay();
+      _razorpay.on(Razorpay.EVENT_PAYMENT_SUCCESS, _handlePaymentSuccess);
+      _razorpay.on(Razorpay.EVENT_PAYMENT_ERROR, _handlePaymentError);
+      _razorpay.on(Razorpay.EVENT_EXTERNAL_WALLET, _handleExternalWallet);
+    }
     _openRazorpay();
   }
 
@@ -109,7 +114,7 @@ class _PaymentProcessingScreenState extends State<PaymentProcessingScreen> {
     _watchdog?.cancel();
     _gracePoll?.cancel();
     _successNav?.cancel();
-    _razorpay.clear();
+    if (!AppPlatform.isWeb) _razorpay.clear();
     super.dispose();
   }
 
@@ -164,7 +169,15 @@ class _PaymentProcessingScreenState extends State<PaymentProcessingScreen> {
         // server). A payment made after it can only be refunded.
         'timeout': params['timeout'] ?? 900,
       };
-      _razorpay.open(options);
+      if (AppPlatform.isWeb) {
+        await openWebCheckout(
+          options,
+          onSuccess: _handlePaymentSuccess,
+          onFailure: _handlePaymentError,
+        );
+      } else {
+        _razorpay.open(options);
+      }
       _startWatchingForRealStatus();
     } catch (e) {
       _resolveViaBackendCheck(
@@ -235,7 +248,7 @@ class _PaymentProcessingScreenState extends State<PaymentProcessingScreen> {
     // Already settled by the server: a late "cancelled" (e.g. the checkout
     // closed by AppForeground.reclaimAfterPayment) is not a failed payment.
     if (_resolved) return;
-    FirebaseCrashlytics.instance.recordError(
+    CrashLog.instance?.recordError(
       'Razorpay payment failed: code=${r.code} message=${r.message}',
       null,
       reason: 'Razorpay EVENT_PAYMENT_ERROR (payment_processing_screen)',

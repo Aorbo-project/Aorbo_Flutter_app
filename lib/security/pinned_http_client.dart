@@ -9,6 +9,7 @@ import 'package:dio/dio.dart';
 import 'package:dio/io.dart';
 import 'package:flutter/foundation.dart';
 import 'package:arobo_app/services/telemetry_gate.dart';
+import 'package:arobo_app/platform/app_platform.dart';
 
 /// TLS policy for the API client: trust ONLY the root CAs Cloudflare may use
 /// for our edge certificate ([pinnedRootsPem]), not every CA on the phone.
@@ -60,6 +61,8 @@ class PinnedHttp {
 
   /// Point a Dio instance at the pinned client factory.
   static void apply(Dio dio) {
+    // In a browser the browser itself checks the certificate; Dio's browser adapter stays.
+    if (AppPlatform.isWeb) return;
     dio.httpClientAdapter = IOHttpClientAdapter(createHttpClient: createClient);
   }
 

@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:arobo_app/app_update/app_update_policy.dart';
 import 'package:arobo_app/giveaway/referral_links.dart';
@@ -8,7 +7,6 @@ import 'package:arobo_app/legal/legal_service.dart';
 import 'package:arobo_app/main.dart';
 import 'package:arobo_app/utils/shared_preferences.dart';
 import 'package:dio/dio.dart' show Options, DioException;
-import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -24,6 +22,8 @@ import '../widgets/logger.dart';
 import '../repository/app_env.dart';
 import 'package:arobo_app/security/device_key_service.dart';
 import 'package:arobo_app/services/session_teardown.dart';
+import 'package:arobo_app/platform/app_platform.dart';
+import 'package:arobo_app/services/crash_log.dart';
 
 class AuthController extends GetxController {
   Repository repository = Repository();
@@ -202,7 +202,7 @@ class AuthController extends GetxController {
           // Store profile completion state so the app can prompt new/incomplete users
           await sp!.putBool(SpUtil.profileCompleted, customer?.profileCompleted ?? false);
           await sp!.putBool(SpUtil.isNewCustomer, customer?.isNewCustomer ?? false);
-          FirebaseCrashlytics.instance.setUserIdentifier(
+          CrashLog.instance?.setUserIdentifier(
             customer?.id?.toString() ?? '',
           );
           // Scan E2: a new person is signing in — the previous one's
@@ -322,7 +322,7 @@ class AuthController extends GetxController {
       // Already confirmed synced for this exact token — skip the network call.
       if (sp?.getString(SpUtil.fcmTokenSynced) == fcmToken) return;
 
-      final platform = Platform.isIOS ? 'ios' : 'android';
+      final platform = AppPlatform.name;
       const backoff = [Duration.zero, Duration(seconds: 3), Duration(seconds: 8)];
 
       for (var attempt = 0; attempt < backoff.length; attempt++) {

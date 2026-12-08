@@ -12,7 +12,6 @@ import 'package:arobo_app/utils/custom_alert_dialog.dart';
 import 'package:arobo_app/utils/shared_preferences.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:dio/dio.dart';
-import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart' show kDebugMode, Uint8List;
 import 'package:get/get.dart' hide FormData, Response;
@@ -21,6 +20,7 @@ import 'package:arobo_app/security/device_key_service.dart';
 import 'package:arobo_app/security/pinned_http_client.dart';
 import 'package:arobo_app/services/session_teardown.dart';
 import 'api_error_reporting.dart';
+import 'package:arobo_app/services/crash_log.dart';
 
 export 'package:arobo_app/repository/friendly_error.dart'
     show ApiException, FriendlyText, friendlyError, isFriendlyText;
@@ -262,7 +262,7 @@ class Repository {
       InterceptorsWrapper(
         onRequest: (options, handler) async {
           if (kDebugMode) debugPrint("📡 CURL: ${_toCurl(options)}");
-          FirebaseCrashlytics.instance.log(
+          CrashLog.instance?.log(
             'API → ${options.method} ${options.path}',
           );
 
@@ -277,7 +277,7 @@ class Repository {
         onResponse: (response, handler) async {
           _debugLog(() => "✅ onResponse: ${response.realUri} "
               "(${response.statusCode}) Data ->> ${_clip(response.data)}");
-          FirebaseCrashlytics.instance.log(
+          CrashLog.instance?.log(
             'API ← ${response.statusCode} ${response.requestOptions.path}',
           );
           // Callers with their own validateStatus (postForReply) receive a
@@ -301,7 +301,7 @@ class Repository {
             return handler.next(error);
           }
 
-          FirebaseCrashlytics.instance.log(
+          CrashLog.instance?.log(
             'API ✕ ${error.response?.statusCode} ${error.requestOptions.path}',
           );
 
@@ -309,7 +309,7 @@ class Repository {
           // own "no" (401 sign in again, 429 please wait, 404 ...) or the
           // phone being offline (api_error_reporting.dart).
           if (shouldReportApiError(statusCode, error.type)) {
-            FirebaseCrashlytics.instance.recordError(
+            CrashLog.instance?.recordError(
               error,
               error.stackTrace,
               reason:

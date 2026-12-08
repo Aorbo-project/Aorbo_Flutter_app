@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:io' show Platform;
 
 import 'package:android_play_install_referrer/android_play_install_referrer.dart';
 import 'package:app_links/app_links.dart';
@@ -10,6 +9,7 @@ import '../share/trek_link.dart';
 import '../utils/shared_preferences.dart';
 import 'install_source.dart';
 import 'giveaway_config.dart';
+import 'package:arobo_app/platform/app_platform.dart';
 
 /// Pure parsing for referral codes arriving from outside the app. Everything
 /// here is untrusted input: only a well-formed code is ever kept.
@@ -170,7 +170,7 @@ class ReferralLinkCapture {
   }
 
   Future<void> _readInstallReferrerOnce() async {
-    if (!Platform.isAndroid) return;
+    if (!AppPlatform.isAndroidApp) return;
     try {
       final sp = await SpUtil.getInstance();
       final linksChecked = sp.getBool(_referrerCheckedKey) == true;

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
+import 'package:arobo_app/platform/app_platform.dart';
 
 /// Brings the app back in front of a UPI app (PhonePe, GPay, ...) that a
 /// payment left behind.
@@ -42,7 +43,8 @@ class AppForeground {
 
   /// Call once the server has settled the order (paid / refunded).
   static void reclaimAfterPayment() {
-    if (defaultTargetPlatform != TargetPlatform.android) return;
+    // Only the installed Android app (a browser on an Android phone also says "android").
+    if (AppPlatform.isWeb || defaultTargetPlatform != TargetPlatform.android) return;
     _stop();
     if (_inFront) return;
     _ask();

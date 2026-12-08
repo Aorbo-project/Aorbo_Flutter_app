@@ -1,6 +1,6 @@
-import 'dart:io';
 
 import 'package:flutter/foundation.dart';
+import 'package:arobo_app/platform/app_platform.dart';
 
 /// AdMob configuration.
 ///
@@ -15,12 +15,12 @@ class AdConfig {
   static const bool useRealAds = !kDebugMode;
 
   /// AdMob App ID — also declared in the native manifest.
-  static String get appId => Platform.isAndroid
+  static String get appId => AppPlatform.isAndroidApp
       ? (useRealAds ? _realAppIdAndroid : _testAppIdAndroid)
       : (useRealAds && _realAppIdIos.isNotEmpty ? _realAppIdIos : _testAppIdIos);
 
   /// Native ad unit for the in-feed sponsored card (dashboard + search).
-  static String get nativeFeedUnitId => Platform.isAndroid
+  static String get nativeFeedUnitId => AppPlatform.isAndroidApp
       ? (useRealAds ? _realNativeAndroid : _testNativeAndroid)
       : (useRealAds && _realNativeIos.isNotEmpty ? _realNativeIos : _testNativeIos);
 

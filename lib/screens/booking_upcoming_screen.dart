@@ -1,7 +1,6 @@
 import 'dart:convert';
 import 'package:animated_rating_stars/animated_rating_stars.dart';
 import 'package:arobo_app/controller/trek_controller.dart';
-import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:get/get.dart';
@@ -30,6 +29,7 @@ import 'package:arobo_app/theme/app_typography.dart';
 import 'package:arobo_app/widgets/pickup_pin.dart';
 import 'package:arobo_app/widgets/logger.dart';
 import 'package:arobo_app/utils/fare_text.dart';
+import 'package:arobo_app/services/crash_log.dart';
 
 // ─────────────────────────────────────────────
 //  DESIGN TOKENS
@@ -317,7 +317,7 @@ class _BookingsUpcomingScreenState extends State<BookingsUpcomingScreen>
     if (_ticketBusy) return;
     _ticketBusy = true;
 
-    FirebaseCrashlytics.instance.log('Popup: Ticket download dialog');
+    CrashLog.instance?.log('Popup: Ticket download dialog');
 
     _showTicketProgress('Generating ticket...');
 
@@ -2059,7 +2059,7 @@ class _BookingsUpcomingScreenState extends State<BookingsUpcomingScreen>
   }
 
   void _showRefundStatusSheet(BuildContext context) {
-    FirebaseCrashlytics.instance.log(
+    CrashLog.instance?.log(
       'Popup: Refund status sheet (upcoming booking)',
     );
 

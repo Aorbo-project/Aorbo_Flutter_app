@@ -29,9 +29,7 @@ Future<void> openLegalDoc(String key) async {
 /// (AorboWebPageScreen: the website's current page under the app's header).
 Future<void> openLegalUrl(String url, {String? title}) async {
   if (!isOpenableLegalUrl(url)) return;
-  await Get.to<void>(
-    () => AorboWebPageScreen(url: url, title: title ?? legalTitleFor(url: url)),
-  );
+  await openAorboWebPage(url, title: title ?? legalTitleFor(url: url));
 }
 
 /// The document's display title, by key or by URL; "Legal" if unknown.

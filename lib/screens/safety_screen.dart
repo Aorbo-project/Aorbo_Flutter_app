@@ -28,7 +28,6 @@ import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:sizer/sizer.dart';
 
-import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 
 import '../models/emergency_contact_model.dart';
 import '../repository/network_url.dart';
@@ -41,6 +40,7 @@ import '../utils/common_safety_card.dart';
 import 'package:arobo_app/theme/app_tokens.dart';
 import 'package:arobo_app/theme/app_typography.dart';
 import 'package:arobo_app/utils/input_rules.dart';
+import 'package:arobo_app/services/crash_log.dart';
 
 // ═════════════════════════════════════════════════════════════ CONSTANTS ═
 
@@ -462,7 +462,7 @@ class _SafetyScreenState extends State<SafetyScreen>
     if (_sheetOpen) return;
     setState(() => _sheetOpen = true);
 
-    FirebaseCrashlytics.instance.log('Popup: Emergency contacts manager sheet');
+    CrashLog.instance?.log('Popup: Emergency contacts manager sheet');
 
     await showModalBottomSheet(
       context: context,
@@ -1179,7 +1179,7 @@ class _ManagerSheetState extends State<_ManagerSheet> {
       return;
     }
 
-    FirebaseCrashlytics.instance.log(
+    CrashLog.instance?.log(
       'Popup: Discard unsaved contacts confirm (safety)',
     );
 
@@ -1221,7 +1221,7 @@ class _ManagerSheetState extends State<_ManagerSheet> {
   }
 
   void _pickRelationship(_PendingContact contact) {
-    FirebaseCrashlytics.instance.log(
+    CrashLog.instance?.log(
       'Popup: Relationship picker sheet (safety)',
     );
     showModalBottomSheet(
@@ -1297,7 +1297,7 @@ class _ManagerSheetState extends State<_ManagerSheet> {
 
   void _confirmDelete(int id, String name) {
     if (_isSaving) return;
-    FirebaseCrashlytics.instance.log('Popup: Delete contact confirm (safety)');
+    CrashLog.instance?.log('Popup: Delete contact confirm (safety)');
     showDialog(
       context: context,
       barrierColor: Colors.black.withValues(alpha: 0.4),

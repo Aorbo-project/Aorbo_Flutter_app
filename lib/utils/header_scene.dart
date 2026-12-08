@@ -9,6 +9,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:arobo_app/platform/app_platform.dart';
 
 /// Premium trekking / seasonal scene layer.
 class SceneLayer {
@@ -187,7 +188,7 @@ class HeaderSceneQuality {
           }
         }
       }
-      if (Platform.isAndroid) {
+      if (AppPlatform.isAndroidApp) {
         final a = await DeviceInfoPlugin().androidInfo;
         current.value = startFor(ramMb: a.physicalRamSize, lowRam: a.isLowRamDevice);
       }

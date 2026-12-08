@@ -1,5 +1,4 @@
 import 'package:arobo_app/utils/fare_text.dart';
-import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
@@ -17,6 +16,7 @@ import '../utils/ist_date_utils.dart';
 import 'package:arobo_app/theme/app_tokens.dart';
 import 'package:arobo_app/theme/app_typography.dart';
 import 'package:arobo_app/widgets/tap_target.dart';
+import 'package:arobo_app/services/crash_log.dart';
 
 // ─────────────────────────────────────────────
 //  DESIGN TOKENS — matches app-wide standards
@@ -691,7 +691,7 @@ class _BookingCancellationSuccessScreenState
   //  REFUND STATUS BOTTOM SHEET
   // ─────────────────────────────────────────────
   void _showRefundStatusSheet(BuildContext context) {
-    FirebaseCrashlytics.instance.log(
+    CrashLog.instance?.log(
       'Popup: Refund status sheet (cancellation success)',
     );
     showModalBottomSheet(
