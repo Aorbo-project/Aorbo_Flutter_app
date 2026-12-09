@@ -65,6 +65,27 @@ void main() {
       expect(planViewport(const Size(1280, 800)).width, 500);
     });
 
+    test('web on a touch phone reporting a desktop-wide page: fills the whole screen', () {
+      // Owner's phone, 9 Dec 2026: Chrome reported ~982 x 1911 for a 360 px wide phone.
+      final p = planViewport(const Size(982, 1911), maxWidthPerHeight: kWebPhoneWidthPerHeight, fillWidthAt: 360);
+      expect(p.passThrough, isFalse);
+      expect(p.width, 360); // laid out as the phone itself
+      expect(p.width * p.scale, closeTo(982, 1e-9)); // edge to edge
+      expect(p.height * p.scale, closeTo(1911, 1e-9)); // top to bottom
+      // Zoomed out to 50%: 720 x 1396 page.
+      final zoom = planViewport(const Size(720, 1396), maxWidthPerHeight: kWebPhoneWidthPerHeight, fillWidthAt: 390);
+      expect(zoom.width * zoom.scale, closeTo(720, 1e-9));
+      expect(zoom.height * zoom.scale, closeTo(1396, 1e-9));
+      // A normal phone page is untouched; a phone held sideways keeps the old rule.
+      expect(planViewport(const Size(360, 698), fillWidthAt: 360).passThrough, isTrue);
+      final side = planViewport(const Size(891, 411), maxWidthPerHeight: kWebPhoneWidthPerHeight, fillWidthAt: 411);
+      final sideOld = planViewport(const Size(891, 411), maxWidthPerHeight: kWebPhoneWidthPerHeight);
+      expect([side.width, side.height, side.scale], [sideOld.width, sideOld.height, sideOld.scale]);
+      // Laptops / tablets (no phone width) keep the phone-shaped column.
+      expect(planViewport(const Size(1536, 730), maxWidthPerHeight: kWebPhoneWidthPerHeight).width, 365);
+      expect(planViewport(const Size(800, 1280)).width, 500);
+    });
+
     test('never larger than the window; degenerate sizes pass through', () {
       for (final s in const [Size(2000, 300), Size(200, 200), Size(330, 559), Size(501, 559), Size(5000, 5000)]) {
         final p = planViewport(s);

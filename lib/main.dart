@@ -20,6 +20,7 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:arobo_app/layout/app_viewport.dart';
+import 'package:arobo_app/layout/web_phone_width.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:get/get.dart';
@@ -320,6 +321,9 @@ class MyApp extends StatelessWidget {
     return AppViewport(
       // Web on a computer: a phone-shaped canvas (lib/layout/app_viewport.dart).
       maxWidthPerHeight: AppPlatform.isWeb ? kWebPhoneWidthPerHeight : null,
+      // Web on a touch phone: always the full screen, even if the browser reports a
+      // desktop-wide page (lib/layout/web_phone_width.dart).
+      fillWidthAt: AppPlatform.isWeb ? webPhoneWidth() : null,
       child: Sizer(
       builder: (context, orientation, deviceType) {
         return GetMaterialApp(

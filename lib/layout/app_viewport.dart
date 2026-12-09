@@ -63,6 +63,7 @@ ViewportPlan planViewport(
   double maxWidth = kViewportMaxWidth,
   double minHeight = kViewportMinHeight,
   double? maxWidthPerHeight,
+  double? fillWidthAt,
 }) {
   final w = window.width;
   final h = window.height;
@@ -72,6 +73,17 @@ ViewportPlan planViewport(
   // A phone held upright: exactly as before.
   if (w >= minWidth && w <= maxWidth && h >= minHeight) {
     return ViewportPlan(width: w, height: h, scale: 1, passThrough: true);
+  }
+  // Web on a touch phone whose browser reports a wider page (owner, 9 Dec 2026:
+  // per-site "Desktop site" / zoom gave a small column with grey sides): draw at the
+  // phone's own width and scale it up to fill the whole screen. Upright only.
+  if (fillWidthAt != null && fillWidthAt.isFinite && fillWidthAt > 0 && w > maxWidth && h >= w) {
+    final canvasW = fillWidthAt.clamp(minWidth, maxWidth).toDouble();
+    final scale = w / canvasW;
+    final canvasH = h / scale;
+    if (canvasH >= minHeight) {
+      return ViewportPlan(width: canvasW, height: canvasH, scale: scale, passThrough: false);
+    }
   }
   var canvasW = w.clamp(minWidth, maxWidth).toDouble();
   if (maxWidthPerHeight != null) {
@@ -98,7 +110,7 @@ List<DeviceOrientation> orientationsFor(Size screen) =>
     isLargeScreen(screen) ? const <DeviceOrientation>[] : const [DeviceOrientation.portraitUp];
 
 class AppViewport extends StatefulWidget {
-  const AppViewport({super.key, required this.child, this.background = const Color(0xFFE9EDF0), this.maxWidthPerHeight});
+  const AppViewport({super.key, required this.child, this.background = const Color(0xFFE9EDF0), this.maxWidthPerHeight, this.fillWidthAt});
 
   final Widget child;
 
@@ -107,6 +119,10 @@ class AppViewport extends StatefulWidget {
 
   /// Keep the canvas phone-shaped (web on a computer); null = Android's rule.
   final double? maxWidthPerHeight;
+
+  /// Web on a touch phone: the phone's width; a wider page is filled edge to edge
+  /// at this canvas width (lib/layout/web_phone_width.dart). Null elsewhere.
+  final double? fillWidthAt;
 
   @override
   State<AppViewport> createState() => _AppViewportState();
@@ -131,7 +147,7 @@ class _AppViewportState extends State<AppViewport> {
     _applyOrientation(mq.size);
     return LayoutBuilder(
       builder: (context, constraints) {
-        final plan = planViewport(Size(constraints.maxWidth, constraints.maxHeight), maxWidthPerHeight: widget.maxWidthPerHeight);
+        final plan = planViewport(Size(constraints.maxWidth, constraints.maxHeight), maxWidthPerHeight: widget.maxWidthPerHeight, fillWidthAt: widget.fillWidthAt);
         if (plan.passThrough) return widget.child;
         final s = plan.scale;
         // Insets in canvas units; side insets only matter when the canvas

@@ -168,9 +168,22 @@
     // Owner, 8 Dec 2026: on a laptop the app sits between our side panels instead of grey
     // space (flutter_bootstrap.js runs it inside #app-host). Phones and the website's own
     // embedded frame keep the full-page app.
-    if (window.self === window.top && window.matchMedia && window.matchMedia("(min-width: 900px) and (min-height: 560px)").matches) {
-      document.documentElement.classList.add("aorbo-wide");
-    }
+    //
+    // Owner, 9 Dec 2026: on his phone Chrome reported a desktop-wide page (~980 px, a
+    // per-site "Desktop site" / zoom setting), so the app drew a small phone column with
+    // grey sides. A touch phone is told apart by the device (touch-only, phone-shaped
+    // screen), not by the page width, and gets the full screen: window.aorboPhoneWidth
+    // tells the app the phone's width (lib/layout/web_phone_width.dart), 0 = not a phone.
+    (function () {
+      var mm = function (q) { return !!(window.matchMedia && window.matchMedia(q).matches); };
+      var s = window.screen || {};
+      var shortSide = Math.min(s.width || 0, s.height || 0), longSide = Math.max(s.width || 0, s.height || 0);
+      var phone = mm("(pointer: coarse) and (hover: none)") && shortSide > 0 && (shortSide < 600 || longSide / shortSide >= 1.7);
+      window.aorboPhoneWidth = phone ? (shortSide < 600 ? shortSide : 390) : 0;
+      if (!phone && window.self === window.top && mm("(min-width: 900px) and (min-height: 560px)")) {
+        document.documentElement.classList.add("aorbo-wide");
+      }
+    })();
   </script>
   <style id="aorbo-shell-style">
     #aorbo-shell { display: none; }
