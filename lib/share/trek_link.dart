@@ -36,6 +36,15 @@ class TrekLink {
     return fromCode(segments[1]);
   }
 
+  /// Web app entry URL (`https://app.aorbotreks.co.in/?share=<code>`,
+  /// `http://localhost:.../ ?share=<code>`, or `/t/<code>`). Anything else → null.
+  static TrekLink? fromWebEntry(Uri uri) {
+    final byPath = fromUri(uri);
+    if (byPath != null) return byPath;
+    if (uri.scheme != 'http' && uri.scheme != 'https') return null;
+    return fromCode(uri.queryParameters['share']);
+  }
+
   /// Play install referrer ("share=<code>&utm_source=trek_share").
   static TrekLink? fromInstallReferrer(String? referrer) {
     if (referrer == null || referrer.isEmpty || referrer.length > 1024) return null;

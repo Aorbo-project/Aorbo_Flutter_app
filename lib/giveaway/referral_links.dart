@@ -136,6 +136,16 @@ class ReferralLinkCapture {
         await InstallSource.save(InstallSource.fromWebVisit(entry.url, entry.referrer)).catchError((Object e) {
           debugPrint('ReferralLinkCapture: web source not saved: $e');
         });
+        final uri = Uri.tryParse(entry.url);
+        final trek = uri != null ? TrekLink.fromWebEntry(uri) : null;
+        if (trek != null) {
+          if (isLoggedIn()) {
+            openTrekRequested.value = trek;
+          } else {
+            await PendingTrekLink.save(trek);
+            guestTrekArrived.value = trek;
+          }
+        }
       }
       _linksRead.complete();
       return;

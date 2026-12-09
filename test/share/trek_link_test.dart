@@ -89,6 +89,19 @@ void main() {
       expect(const TrekLink('Kp4mQ7xZ').toUri().toString(), 'https://aorbotreks.co.in/t/Kp4mQ7xZ');
       expect(TrekLink.fromUri(const TrekLink('Kp4mQ7xZ').toUri()), const TrekLink('Kp4mQ7xZ'));
     });
+
+    test('fromWebEntry reads ?share=<code> on the web app URL and rejects invalid codes', () {
+      expect(
+        TrekLink.fromWebEntry(Uri.parse('https://app.aorbotreks.co.in/?share=Kp4mQ7xZ&utm_source=trek_share')),
+        const TrekLink('Kp4mQ7xZ'),
+      );
+      expect(
+        TrekLink.fromWebEntry(Uri.parse('http://localhost:5173/?share=Kp4mQ7xZ')),
+        const TrekLink('Kp4mQ7xZ'),
+      );
+      expect(TrekLink.fromWebEntry(Uri.parse('https://app.aorbotreks.co.in/?share=bad')), isNull);
+      expect(TrekLink.fromWebEntry(Uri.parse('https://app.aorbotreks.co.in/')), isNull);
+    });
   });
 
   group('TrekLink.fromInstallReferrer', () {
