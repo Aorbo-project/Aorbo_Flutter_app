@@ -7,6 +7,7 @@ import 'package:arobo_app/controller/referral_controller.dart';
 import 'package:arobo_app/controller/ticket_controller.dart';
 import 'package:arobo_app/controller/trek_controller.dart';
 import 'package:arobo_app/controller/user_controller.dart';
+import 'package:arobo_app/giveaway/install_source.dart';
 import 'package:arobo_app/main.dart' show sp;
 import 'package:arobo_app/repository/repository.dart';
 import 'package:arobo_app/security/device_key_service.dart';
@@ -35,6 +36,10 @@ class SessionTeardown {
     'giveaway_pending_referral_code',
     'giveaway_pending_referral_saved_at',
     'giveaway_install_referrer_checked',
+    // Where this phone's install came from (9 Dec 2026): kept so the next account on the
+    // phone is tagged too; the "sent" mark is cleared, so it is sent for that account.
+    InstallSource.savedKey,
+    InstallSource.checkedKey,
   };
 
   /// Replaceable in tests.

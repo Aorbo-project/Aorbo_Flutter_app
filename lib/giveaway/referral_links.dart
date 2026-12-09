@@ -4,10 +4,12 @@ import 'package:android_play_install_referrer/android_play_install_referrer.dart
 import 'package:app_links/app_links.dart';
 import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 
 import '../share/trek_link.dart';
 import '../utils/shared_preferences.dart';
 import 'install_source.dart';
+import 'web_entry.dart';
 import 'giveaway_config.dart';
 import 'package:arobo_app/platform/app_platform.dart';
 
@@ -98,7 +100,9 @@ class ReferralLinkCapture {
   static const String _referrerCheckedKey = 'giveaway_install_referrer_checked';
   // Read separately (19 Nov 2026): phones that read the referrer before this existed
   // still report where they came from once.
-  static const String _sourceCheckedKey = 'install_source_checked_v1';
+  // v2 (9 Dec 2026): phones where v1 found no usable source check again, now with the
+  // installer as a fallback (a source already saved is never replaced).
+  static const String _sourceCheckedKey = InstallSource.checkedKey;
 
   StreamSubscription<Uri>? _sub;
   bool _started = false;
@@ -126,6 +130,13 @@ class ReferralLinkCapture {
     if (_started) return;
     _started = true;
     if (kIsWeb) {
+      // The web app's tag: where this visit came from (web/index.html saved the address).
+      final entry = webEntry();
+      if (entry != null) {
+        await InstallSource.save(InstallSource.fromWebVisit(entry.url, entry.referrer)).catchError((Object e) {
+          debugPrint('ReferralLinkCapture: web source not saved: $e');
+        });
+      }
       _linksRead.complete();
       return;
     }
@@ -176,10 +187,23 @@ class ReferralLinkCapture {
       final linksChecked = sp.getBool(_referrerCheckedKey) == true;
       final sourceChecked = sp.getBool(_sourceCheckedKey) == true;
       if (linksChecked && sourceChecked) return;
-      final details = await AndroidPlayInstallReferrer.installReferrer;
-      await sp.putBool(_sourceCheckedKey, true);
-      await InstallSource.saveFromReferrer(details.installReferrer);
-      if (linksChecked) return;
+      ReferrerDetails? details;
+      try {
+        details = await AndroidPlayInstallReferrer.installReferrer;
+      } catch (e) {
+        // Sideloaded builds, phones without Play, and installs past Play's 90 days have no referrer.
+        debugPrint('ReferralLinkCapture: install referrer unavailable: $e');
+      }
+      if (!sourceChecked) {
+        // Every install gets a tag (9 Dec 2026): no usable referrer source -> the installer decides.
+        String? installer;
+        try {
+          installer = (await PackageInfo.fromPlatform()).installerStore;
+        } catch (_) {}
+        await InstallSource.save(InstallSource.forAndroid(referrer: details?.installReferrer, installer: installer));
+        await sp.putBool(_sourceCheckedKey, true);
+      }
+      if (linksChecked || details == null) return;
       await sp.putBool(_referrerCheckedKey, true);
       final code = ReferralLinkParser.fromInstallReferrer(details.installReferrer);
       // An App Link code, if any, is more recent — don't overwrite it.
