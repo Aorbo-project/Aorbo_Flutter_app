@@ -169,6 +169,73 @@
     // address: lib/giveaway/web_entry.dart -> InstallSource.fromWebVisit (tag "web-app").
     window.aorboEntry = { url: String(location.href || ""), referrer: String(document.referrer || "") };
   </script>
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
+  <style id="aorbo-turnstile-style">
+    #aorbo-turnstile-wrap {
+      position: fixed; inset: 0; z-index: 99999; display: none;
+      align-items: center; justify-content: center; padding: 16px;
+      background: rgba(22, 24, 29, 0.48); backdrop-filter: blur(2px);
+    }
+    #aorbo-turnstile-card {
+      background: #fff; border-radius: 16px; padding: 20px 22px; text-align: center;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.25);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    }
+    #aorbo-turnstile-card p { margin: 0 0 12px; font-size: 14px; font-weight: 600; color: #16181d; }
+  </style>
+  <script>
+    // Cloudflare Turnstile (interaction-only): solves invisibly for normal users,
+    // shows a centered modal only if Cloudflare asks for an interactive check.
+    window.aorboTurnstileToken = function (siteKey, action) {
+      return new Promise(function (resolve) {
+        if (!siteKey) { resolve(""); return; }
+        var startedAt = Date.now();
+        function waitForTurnstile() {
+          if (window.turnstile && typeof window.turnstile.render === "function") {
+            runWidget();
+            return;
+          }
+          if (Date.now() - startedAt > 8000) { resolve(""); return; }
+          setTimeout(waitForTurnstile, 100);
+        }
+        function runWidget() {
+          var wrap = document.getElementById("aorbo-turnstile-wrap");
+          var box = document.getElementById("aorbo-turnstile-box");
+          if (!wrap || !box) { resolve(""); return; }
+          var done = false;
+          var widgetId = null;
+          function cleanup(token) {
+            if (done) return;
+            done = true;
+            wrap.style.display = "none";
+            if (widgetId !== null && window.turnstile) {
+              try { window.turnstile.remove(widgetId); } catch (_) {}
+            }
+            box.innerHTML = "";
+            resolve(typeof token === "string" ? token : "");
+          }
+          wrap.onclick = function (ev) { if (ev.target === wrap) cleanup(""); };
+          try {
+            widgetId = window.turnstile.render(box, {
+              sitekey: siteKey,
+              action: action || "otp",
+              theme: "light",
+              appearance: "interaction-only",
+              "before-interactive-callback": function () { wrap.style.display = "flex"; },
+              "after-interactive-callback": function () { wrap.style.display = "none"; },
+              callback: function (token) { cleanup(token); },
+              "error-callback": function () { cleanup(""); },
+              "expired-callback": function () { cleanup(""); },
+              "timeout-callback": function () { cleanup(""); }
+            });
+          } catch (_) {
+            cleanup("");
+          }
+        }
+        waitForTurnstile();
+      });
+    };
+  </script>
   <script>
     // Owner, 8 Dec 2026: on a laptop the app sits between our side panels instead of grey
     // space (flutter_bootstrap.js runs it inside #app-host). Phones and the website's own
@@ -221,6 +288,12 @@
   <div id="aorbo-loader" role="progressbar" aria-label="Loading AORBO Treks">
     <img src="splash/aorbo-logo.png" width="200" height="56" alt="AORBO Treks">
     <div class="aorbo-spin"></div>
+  </div>
+  <div id="aorbo-turnstile-wrap" aria-live="polite">
+    <div id="aorbo-turnstile-card">
+      <p>Verifying security check...</p>
+      <div id="aorbo-turnstile-box"></div>
+    </div>
   </div>
   <div id="aorbo-shell">
     <aside class="aorbo-side aorbo-side--left">

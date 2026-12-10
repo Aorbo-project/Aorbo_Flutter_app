@@ -17,4 +17,11 @@ class AppEnv {
   // String imageUrl   = "http://192.168.29.60:3001/";
 
   // No Razorpay key: the server sends it with each order (23 Nov 2026).
+
+  // Public Cloudflare Turnstile site key for the web app's OTP login guard
+  // (app.aorbotreks.co.in). Secret stays on the backend server (.env) only.
+  static const String turnstileSiteKey = String.fromEnvironment(
+    'TURNSTILE_SITE_KEY',
+    defaultValue: '0x4AAAAAAGosJUQuCw-EQmSv',
+  );
 }

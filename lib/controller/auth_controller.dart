@@ -24,6 +24,7 @@ import 'package:arobo_app/security/device_key_service.dart';
 import 'package:arobo_app/services/session_teardown.dart';
 import 'package:arobo_app/platform/app_platform.dart';
 import 'package:arobo_app/services/crash_log.dart';
+import 'package:arobo_app/auth/turnstile_token.dart';
 
 class AuthController extends GetxController {
   Repository repository = Repository();
@@ -75,6 +76,18 @@ class AuthController extends GetxController {
         baseUrlStr.contains('localhost');
   }
 
+  Future<String> _otpBody(String phone, String action) async {
+    final token = await fetchTurnstileToken(
+      siteKey: AppEnv.turnstileSiteKey,
+      action: action,
+    );
+    final payload = <String, dynamic>{'phone': phone};
+    if (token != null && token.isNotEmpty) {
+      payload['turnstileToken'] = token;
+    }
+    return json.encode(payload);
+  }
+
   // Send OTP to phone via backend (Message Central). Returns true on success.
   // Navigation is the caller's responsibility.
   Future<bool> requestOtp(String phone) async {
@@ -83,7 +96,7 @@ class AuthController extends GetxController {
     if (isProfileLoading.value) return false;
     isProfileLoading.value = true;
     try {
-      final body = json.encode({'phone': phone});
+      final body = await _otpBody(phone, 'request_otp');
       final res = await repository.postApiCall(url: NetworkUrl.loginPath, body: body);
       isProfileLoading.value = false;
       if (res != null && res['success'] == true) {
@@ -109,7 +122,7 @@ class AuthController extends GetxController {
       return false;
     } catch (e) {
       isProfileLoading.value = false;
-      CustomSnackBar.show(Get.context!, message: 'Failed to send OTP. Please try again.');
+      CustomSnackBar.show(Get.context!, message: friendlyError(e));
       return false;
     }
   }
@@ -120,7 +133,7 @@ class AuthController extends GetxController {
   Future<bool> resendOtp(String phone) async {
     resendWaitSeconds.value = 0;
     try {
-      final body = json.encode({'phone': phone});
+      final body = await _otpBody(phone, 'resend_otp');
       final res = await repository.postApiCall(url: NetworkUrl.resendOtpPath, body: body);
       if (res != null && res['success'] == true) {
         CustomSnackBar.show(Get.context!, message: res['message'] ?? 'OTP sent');
