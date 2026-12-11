@@ -1,9 +1,9 @@
+import '../share/share_text.dart';
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:share_plus/share_plus.dart';
 import 'package:sizer/sizer.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_flutter/webview_flutter.dart';
@@ -259,7 +259,7 @@ class _GiveawayScreenState extends State<GiveawayScreen> {
     try {
       final code = await _api.myReferralCode();
       if (code == null) throw StateError('no code');
-      await Share.share(_shareMessage(code), subject: 'Aorbo Trek Giveaway');
+      await shareText(_shareMessage(code), subject: 'Aorbo Trek Giveaway');
       await _reply({'replyTo': request.id, 'type': 'shareResult', 'ok': true});
     } catch (_) {
       if (mounted) {

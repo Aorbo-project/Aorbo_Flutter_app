@@ -1,5 +1,4 @@
 import 'package:get/get.dart';
-import 'package:share_plus/share_plus.dart';
 
 import '../controller/coupon_controller.dart';
 import '../controller/dashboard_controller.dart';
@@ -10,6 +9,7 @@ import '../freezed_models/treks/treks_model_data.dart' show TrekData;
 import '../repository/trek_share_repository.dart';
 import '../screens/trek_details_screen.dart';
 import '../services/app_feedback.dart';
+import 'share_text.dart';
 import 'trek_link.dart';
 
 /// Share button on the trek screen: the phone's own share sheet, so every
@@ -32,7 +32,7 @@ class TrekShare {
     _sharing = true;
     try {
       final link = await TrekShareRepository().createLink(trekId: trekId, batchId: batchId, cityId: cityId);
-      await Share.share(
+      await shareText(
         TrekShareText.build(title: title, startDate: startDate, link: link.toUri()),
         subject: title.trim().isEmpty ? 'A trek on Aorbo Treks' : '${title.trim()} on Aorbo Treks',
       );
