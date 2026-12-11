@@ -38,6 +38,11 @@
        them before the first screen but only asks for them after its code has started (~3 s
        later on a slow phone). Keep in step with pubspec.yaml fonts; a wrong line only wastes
        a download. Low priority so the app code still comes first. -->
+  <!-- The app code starts downloading now, not after flutter_bootstrap.js runs (~2.5 s sooner on a slow phone;
+       11 Dec 2026: first screen 12.4 s -> 10.7 s, 4x slower CPU + 9 Mbit). canvaskit itself is NOT preloaded:
+       Flutter fetches it from gstatic with its own integrity check, so we only open the connection early. -->
+  <link rel="preload" href="main.dart.js" as="script" fetchpriority="high">
+  <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
   <link rel="preload" href="assets/FontManifest.json" as="fetch" crossorigin>
   <link rel="preload" href="assets/fonts/MaterialIcons-Regular.otf" as="fetch" crossorigin fetchpriority="low">
   <link rel="preload" href="assets/assets/fonts/poppins/Poppins-Light.ttf" as="fetch" crossorigin fetchpriority="low">
