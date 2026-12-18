@@ -18,7 +18,7 @@ import 'package:arobo_app/theme/app_typography.dart';
 // Support-request email — same address used by ContactSupportScreen and the
 // v1 issue-submission backend's staff alert. No live team to staff a real
 // support chat (2026-09-15 decision), so this is the escalation path.
-const String _supportEmail = 'care@aorbotreks.com';
+const String _supportEmail = 'care@aorbotreks.co.in';
 
 class Message {
   final String text;
