@@ -384,7 +384,7 @@ class _SafetyScreenState extends State<SafetyScreen>
     {
       'title': "Help When\nYou Need It.",
       'subtitle':
-          "Write to us any time at care@aorbotreks.com. In an emergency on the trail, contact your trek leader or dial 112.",
+          "Write to us any time at care@aorbotreks.co.in. In an emergency on the trail, contact your trek leader or dial 112.",
       'gradientColors': [
         const Color(0xFFBF360C).withValues(alpha: 0.78),
         const Color(0xFFF9A825).withValues(alpha: 0.78),
