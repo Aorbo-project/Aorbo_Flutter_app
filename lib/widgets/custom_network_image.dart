@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:shimmer_ai/shimmer_ai.dart';
 import 'dart:ui';
 
+import '../platform/app_platform.dart';
 import '../utils/common_images.dart';
 import '../utils/safe_dimensions.dart';
 
@@ -94,7 +95,7 @@ class CustomNetworkImage extends StatelessWidget {
 
     return ClipRRect(
       borderRadius: BorderRadius.circular(borderRadius ?? 8),
-      child: CachedNetworkImage(
+      child: _net(
         httpHeaders: const {'Accept': '*/*'},
         imageUrl: imageUrl,
         fit: fit,
@@ -143,7 +144,7 @@ class CustomNetworkImage extends StatelessWidget {
     // For transparent images - no background, clean rendering
     return ClipRRect(
       borderRadius: BorderRadius.circular(borderRadius ?? 8),
-      child: CachedNetworkImage(
+      child: _net(
         imageUrl: imageUrl,
         fit: fit,
         cacheKey: imageUrl,
@@ -207,7 +208,7 @@ class CustomNetworkImage extends StatelessWidget {
                     shadowColorValue,
                     BlendMode.srcATop,
                   ),
-                  child: CachedNetworkImage(
+                  child: _net(
                     imageUrl: imageUrl,
                     fit: fit,
                     cacheKey: '${imageUrl}_shadow',
@@ -226,7 +227,7 @@ class CustomNetworkImage extends StatelessWidget {
         // Main image
         ClipRRect(
           borderRadius: BorderRadius.circular(borderRadius ?? 8),
-          child: CachedNetworkImage(
+          child: _net(
             imageUrl: imageUrl,
             fit: fit,
             cacheKey: imageUrl,
@@ -264,6 +265,56 @@ class CustomNetworkImage extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+
+  /// One picture. The phone app keeps its disk cache (cached_network_image_ce); the web app
+  /// (owner, 20 Dec 2026: logos and trek photos showed the Aorbo logo there) uses the browser's own
+  /// loader, because that package never fetched a picture in the browser. Same shimmer, same fallback.
+  Widget _net({
+    required String imageUrl,
+    required BoxFit fit,
+    String? cacheKey,
+    double? width,
+    double? height,
+    Color? color,
+    int? memCacheWidth,
+    Map<String, String>? httpHeaders,
+    Duration fadeInDuration = const Duration(milliseconds: 300),
+    Duration fadeOutDuration = const Duration(milliseconds: 200),
+    required Widget Function(BuildContext, String, DownloadProgress) progressIndicatorBuilder,
+    required ImageErrorWidgetBuilder errorBuilder,
+  }) {
+    if (!AppPlatform.isWeb) {
+      return CachedNetworkImage(
+        imageUrl: imageUrl,
+        fit: fit,
+        cacheKey: cacheKey,
+        width: width,
+        height: height,
+        color: color,
+        memCacheWidth: memCacheWidth,
+        httpHeaders: httpHeaders,
+        fadeInDuration: fadeInDuration,
+        fadeOutDuration: fadeOutDuration,
+        progressIndicatorBuilder: progressIndicatorBuilder,
+        errorBuilder: errorBuilder,
+      );
+    }
+    return Image.network(
+      imageUrl,
+      fit: fit,
+      width: width,
+      height: height,
+      color: color,
+      cacheWidth: memCacheWidth,
+      loadingBuilder: (context, child, progress) {
+        if (progress == null) return child;
+        final total = progress.expectedTotalBytes;
+        return progressIndicatorBuilder(context, imageUrl,
+            DownloadProgress(imageUrl, total, progress.cumulativeBytesLoaded));
+      },
+      errorBuilder: errorBuilder,
     );
   }
 }
