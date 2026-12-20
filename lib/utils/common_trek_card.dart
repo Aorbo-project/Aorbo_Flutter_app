@@ -627,13 +627,11 @@ class _CommonTrekCardState extends State<CommonTrekCard>
                 SizedBox(width: _rw(0.7, 3.5)),
               ],
               // Flexible + ellipsis: on a narrow phone this column is only
-              // ~130px wide and "N/NN slots left" alone renders wider than
-              // that, striping the card. Truncate instead of overflowing.
+              // ~130px wide; truncate instead of overflowing. Owner, 20 Dec 2026:
+              // "12 slots left", never "12/12" (the bar below still shows how full it is).
               Flexible(
                 child: Text(
-                  hasTotal
-                      ? '$available/$total slots left'
-                      : '$available slots',
+                  '$available slots left',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   textScaler: const TextScaler.linear(1),
