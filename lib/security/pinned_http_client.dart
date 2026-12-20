@@ -49,14 +49,19 @@ class PinnedHttp {
 
   /// HttpClient factory for Dio's IOHttpClientAdapter.
   static HttpClient createClient() {
-    if (!isEnforced) return HttpClient();
-    final client = HttpClient(context: _pinnedContext());
+    if (!isEnforced) return _keepOpen(HttpClient());
+    final client = _keepOpen(HttpClient(context: _pinnedContext()));
     client.badCertificateCallback = (X509Certificate cert, String host, int port) {
       _reportMismatch(host, cert.issuer);
       return false; // never accept a certificate outside the pinned roots
     };
     return client;
   }
+
+  /// Speed (owner, 20 Dec 2026): a new connection to the API costs ~1.3 s from India (Cloudflare sends
+  /// Indian users abroad), a kept one ~0.4 s. Dart closes an unused one after 15 s, so a pause on a screen
+  /// (typing the OTP) paid the slow start again. Keep it 90 s.
+  static HttpClient _keepOpen(HttpClient c) => c..idleTimeout = const Duration(seconds: 90);
 
   /// Point a Dio instance at the pinned client factory.
   static void apply(Dio dio) {
