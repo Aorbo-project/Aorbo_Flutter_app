@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:arobo_app/app_update/app_update_gate.dart';
 import 'package:arobo_app/app_update/app_update_policy.dart';
 import 'package:arobo_app/app_update/app_version_info.dart';
+import 'package:arobo_app/web/direct_route.dart';
 import 'package:arobo_app/main.dart';
 import 'package:arobo_app/widgets/logger.dart';
 import 'package:arobo_app/repository/friendly_error.dart';
@@ -255,6 +256,9 @@ class Repository {
 
   initRepo() async {
     resetHttpClients();
+    // Web app: straight to our server over IPv6 when it answers (lib/web/direct_route.dart).
+    dio.interceptors.add(DirectRoute.interceptorFor(dio));
+    _bareDio.interceptors.add(DirectRoute.interceptorFor(_bareDio));
     // Play Integrity first: it fixes the exact request body it hashes, so it
     // must see options.data before anything else touches it.
     dio.interceptors.add(IntegrityInterceptor());

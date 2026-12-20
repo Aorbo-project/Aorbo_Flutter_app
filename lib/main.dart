@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:arobo_app/web/direct_route.dart';
 import 'dart:ui';
 
 import 'package:arobo_app/app_update/app_update_gate.dart';
@@ -97,6 +98,8 @@ late Future<void> appBootstrapFuture;
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Web app speed (20 Dec 2026): use the direct IPv6 address when it answers (~0.1 s, else no change).
+  await DirectRoute.choose();
 
   // Release builds write NOTHING to the device log. debugPrint (unlike the
   // `logger` package, which is already debug-only) prints in release too,
