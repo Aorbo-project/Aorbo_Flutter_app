@@ -466,8 +466,22 @@ class _TravellerInformationScreenState extends State<TravellerInformationScreen>
     return true;
   }
 
+  // One tap at a time (21 Dec 2026): _isPaymentInFlight is set only after the
+  // price re-check below, so a fast second tap during that re-check used to
+  // start a second order. This flag holds from the first tap until it ends.
+  bool _payTapBusy = false;
+
   Future<void> _handlePayNow() async {
-    if (_isPaymentInFlight) return;
+    if (_isPaymentInFlight || _payTapBusy) return;
+    _payTapBusy = true;
+    try {
+      await _payNow();
+    } finally {
+      _payTapBusy = false;
+    }
+  }
+
+  Future<void> _payNow() async {
     if (!_validateBeforePayment()) return;
     if (_isTimerExpired || _remainingSecs.value <= 0) {
       // Old quote: get a fresh one first. If the total changed, show it and
