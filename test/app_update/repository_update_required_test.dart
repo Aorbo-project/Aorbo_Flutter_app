@@ -7,6 +7,7 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:arobo_app/security/security_config.dart';
 import 'package:arobo_app/app_update/app_update_gate.dart';
 import 'package:arobo_app/app_update/app_update_policy.dart'
     show AppUpdateBlock;
@@ -86,6 +87,9 @@ void main() {
     sp = await SpUtil.getInstance();
     // Once: FirebaseCrashlytics.instance keeps the first platform it sees.
     crashlytics = await setUpFakeFirebase();
+    // These tests count every request; the background test of the fast address is covered in
+    // test/repository/direct_route_test.dart.
+    SecurityConfig.overrideForTest(directRoute: false);
     await repo.initRepo();
   });
 
