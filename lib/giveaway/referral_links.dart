@@ -119,6 +119,35 @@ class ReferralLinkCapture {
   /// guest trek page, then clears this.
   final Rxn<TrekLink> guestTrekArrived = Rxn<TrekLink>();
 
+  /// A trek link opened while a login was saved, but the server then ended that
+  /// login: keep it as a guest link, so the trek still opens instead of being lost
+  /// behind the login form. On a slow network Home can open the trek first and
+  /// learn only then that the login is over ([forcedLogout]): that link, opened
+  /// moments ago, is kept too.
+  Future<void> keepRequestedTrekForGuest({bool forcedLogout = false}) async {
+    final openedAt = _openedAt;
+    final justOpened = forcedLogout &&
+            openedAt != null &&
+            DateTime.now().difference(openedAt) < const Duration(minutes: 1)
+        ? _openedLink
+        : null;
+    final link = openTrekRequested.value ?? justOpened;
+    _openedLink = null;
+    _openedAt = null;
+    if (link == null) return;
+    openTrekRequested.value = null;
+    await PendingTrekLink.save(link);
+  }
+
+  TrekLink? _openedLink;
+  DateTime? _openedAt;
+
+  /// Home is opening this link for a signed-in person.
+  void noteTrekOpened(TrekLink link) {
+    _openedLink = link;
+    _openedAt = DateTime.now();
+  }
+
   final Completer<void> _linksRead = Completer<void>();
 
   /// Done once the opening link and the install referrer have been read, so

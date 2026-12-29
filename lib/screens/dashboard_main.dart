@@ -187,6 +187,7 @@ class _DashboardMainState extends State<DashboardMain> with RouteAware {
     requested.value = null;
     final resume = await PendingTrekLink.bookingResume();
     await PendingTrekLink.clear();
+    ReferralLinkCapture.instance.noteTrekOpened(link);
     await TrekLinkOpener.open(link, resume: resume);
   }
 

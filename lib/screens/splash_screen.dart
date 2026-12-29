@@ -558,6 +558,9 @@ class _SplashWithLoginScreenState extends State<SplashWithLoginScreen>
       final links = ReferralLinkCapture.instance;
       await links.linksRead.timeout(const Duration(seconds: 2), onTimeout: () {});
       links.guestTrekArrived.value = null;
+      final args = Get.arguments;
+      await links.keepRequestedTrekForGuest(
+          forcedLogout: args is Map && args['forcedLogout'] == true);
       final link = await PendingTrekLink.read();
       if (link == null || await PendingTrekLink.guestShown() || !mounted) return;
       await PendingTrekLink.markGuestShown();

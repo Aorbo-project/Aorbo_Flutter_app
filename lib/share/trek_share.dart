@@ -6,9 +6,12 @@ import '../controller/trek_controller.dart';
 import '../controller/user_controller.dart';
 import '../freezed_models/treks/trek_detail_model.dart' show TrekDetailData;
 import '../freezed_models/treks/treks_model_data.dart' show TrekData;
+import '../main.dart' show sp;
+import '../repository/repository.dart' show Repository, hasNoSessionToEnd;
 import '../repository/trek_share_repository.dart';
 import '../screens/trek_details_screen.dart';
 import '../services/app_feedback.dart';
+import '../utils/shared_preferences.dart';
 import 'share_text.dart';
 import 'trek_link.dart';
 
@@ -61,6 +64,9 @@ class TrekLinkOpener {
 
   /// Link before login: the trek page alone, with Continue leading to login.
   static Future<void> openAsGuest(TrekLink link) async {
+    // Already opening (a forced sign-out briefly has two sign-in screens): the
+    // second call must not wipe the link the first one needs after login.
+    if (_opening) return;
     _ensureTrekScreenControllers();
     final opened = await open(link, guest: true);
     // Nothing to return to after login.
@@ -101,7 +107,9 @@ class TrekLinkOpener {
       if (resume?.boardingCityId != null) {
         trekC.selectedBoardingCityId.value = resume!.boardingCityId;
       }
-      Get.to(() => TrekDetailsScreen(trek: cardFor(data), guest: guest, autoContinue: resume != null));
+      // The login may have ended while this was loading: then it is a guest's page.
+      final asGuest = guest || hasNoSessionToEnd(token: Repository.token, loggedIn: sp?.getBool(SpUtil.isLoggedIn));
+      Get.to(() => TrekDetailsScreen(trek: cardFor(data), guest: asGuest, autoContinue: resume != null && !asGuest));
       return true;
     } finally {
       _opening = false;

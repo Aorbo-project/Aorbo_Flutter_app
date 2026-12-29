@@ -85,7 +85,6 @@ bool holdUnsignedRefresh({required bool? bound, required String? signature}) =>
 
 /// A guest (a shared trek link, before login) has no session to end, so a
 /// refused request must not sign them out or send them away from the page.
-@visibleForTesting
 bool hasNoSessionToEnd({required String token, required bool? loggedIn}) =>
     token.isEmpty && loggedIn != true;
 

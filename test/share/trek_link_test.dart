@@ -50,6 +50,49 @@ void main() {
     });
   });
 
+  group('A link opened with a login the server has ended', () {
+    setUp(() async {
+      SharedPreferences.setMockInitialValues({});
+      await SpUtil.getInstance();
+      ReferralLinkCapture.instance.openTrekRequested.value = null;
+    });
+
+    test('is kept, so the trek opens before the login form', () async {
+      final links = ReferralLinkCapture.instance;
+      links.openTrekRequested.value = const TrekLink('Kp4mQ7xZ');
+      await links.keepRequestedTrekForGuest();
+      expect(links.openTrekRequested.value, isNull);
+      expect(await PendingTrekLink.read(), const TrekLink('Kp4mQ7xZ'));
+      expect(await PendingTrekLink.guestShown(), isFalse);
+    });
+
+    test('is kept when Home opened it just before the forced sign-out', () async {
+      final links = ReferralLinkCapture.instance;
+      links.noteTrekOpened(const TrekLink('Kp4mQ7xZ'));
+      await links.keepRequestedTrekForGuest(forcedLogout: true);
+      expect(await PendingTrekLink.read(), const TrekLink('Kp4mQ7xZ'));
+      // Used once: the next sign-out goes to the login form.
+      await PendingTrekLink.clear();
+      await links.keepRequestedTrekForGuest(forcedLogout: true);
+      expect(await PendingTrekLink.read(), isNull);
+    });
+
+    test('is not reopened after the person logs out themselves', () async {
+      final links = ReferralLinkCapture.instance;
+      links.noteTrekOpened(const TrekLink('Kp4mQ7xZ'));
+      await links.keepRequestedTrekForGuest();
+      expect(await PendingTrekLink.read(), isNull);
+    });
+
+    test('nothing waiting leaves a saved link and its booking alone', () async {
+      await PendingTrekLink.save(const TrekLink('Ab3dEf7H'));
+      await PendingTrekLink.saveBookingResume(boardingCityId: 2589);
+      await ReferralLinkCapture.instance.keepRequestedTrekForGuest();
+      expect(await PendingTrekLink.read(), const TrekLink('Ab3dEf7H'));
+      expect((await PendingTrekLink.bookingResume())?.boardingCityId, 2589);
+    });
+  });
+
   group('A guest has no session to end', () {
     test('only with no token and not signed in', () {
       expect(hasNoSessionToEnd(token: '', loggedIn: null), isTrue);
