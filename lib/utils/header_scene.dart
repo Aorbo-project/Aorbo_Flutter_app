@@ -175,6 +175,14 @@ class HeaderSceneQuality {
         return;
       }
     }
+    // Web app (1 Jan 2027): one painted picture. A moving scene redraws the whole browser
+    // screen on every frame, which made iPhones stick (see platform/decor_loop.dart).
+    if (AppPlatform.isWeb) {
+      await Future<void>.value(); // never change the level inside a build
+      current.value = SceneQuality.still;
+      settled = true;
+      return;
+    }
     try {
       _build = (await PackageInfo.fromPlatform()).buildNumber;
       final saved = (await SharedPreferences.getInstance()).getString(_key);

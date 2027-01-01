@@ -5,6 +5,7 @@ import 'package:arobo_app/controller/dashboard_controller.dart';
 import 'package:arobo_app/screens/booking_upcoming_screen.dart';
 import 'package:arobo_app/theme/app_tokens.dart';
 import 'package:arobo_app/theme/app_typography.dart';
+import 'package:arobo_app/platform/decor_loop.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
@@ -3347,7 +3348,7 @@ class _LivePulseState extends State<_LivePulse>
   late final AnimationController _c = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 1200),
-  )..repeat(reverse: true);
+  )..decorRepeat(reverse: true);
 
   @override
   void dispose() {
@@ -3397,7 +3398,7 @@ class _SheenSweepState extends State<_SheenSweep>
   late final AnimationController _c = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 2600),
-  )..repeat();
+  )..decorRepeat(rest: 0);
 
   @override
   void dispose() {
@@ -3586,7 +3587,7 @@ class _RouteFlowBadgeState extends State<_RouteFlowBadge>
     _ctrl = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 2600),
-    )..repeat();
+    )..decorRepeat(rest: 0);
   }
 
   @override

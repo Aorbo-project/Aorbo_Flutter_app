@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'package:arobo_app/models/about_us_data.dart';
 import 'package:arobo_app/utils/screen_constants.dart';
+import 'package:arobo_app/platform/decor_loop.dart';
 import 'package:flutter/material.dart';
 import 'package:sizer/sizer.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -67,7 +68,7 @@ class _AboutUsScreenState extends State<AboutUsScreen>
     _pulseAnim = AnimationController(
       vsync: this,
       duration: const Duration(seconds: 3),
-    )..repeat(reverse: true);
+    )..decorRepeat(reverse: true);
   }
 
   void _onScroll() {

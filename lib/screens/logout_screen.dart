@@ -1,6 +1,7 @@
 import 'package:arobo_app/utils/common_images.dart';
 import 'package:arobo_app/utils/common_logics.dart';
 import 'package:arobo_app/utils/screen_constants.dart';
+import 'package:arobo_app/platform/decor_loop.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -95,7 +96,7 @@ class _LogoutScreenState extends State<LogoutScreen>
     _breathingController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 3000),
-    )..repeat(reverse: true);
+    )..decorRepeat(reverse: true);
 
     _breathingAnimation = Tween<double>(begin: 0.98, end: 1.02).animate(
       CurvedAnimation(

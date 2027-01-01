@@ -36,8 +36,13 @@ class DirectRoute {
     }
   }
 
+  /// A dropped line gives no error, the request just hangs (iPhone back from the background,
+  /// Wi-Fi to mobile data). A read on the direct route waits this long, then goes to api.
+  static const Duration readLimit = Duration(seconds: 5);
+
   static bool _isNetworkFailure(DioException e) =>
       e.type == DioExceptionType.connectionError ||
+      e.type == DioExceptionType.receiveTimeout ||
       e.type == DioExceptionType.connectionTimeout ||
       e.type == DioExceptionType.unknown;
 
@@ -46,6 +51,12 @@ class DirectRoute {
         onRequest: (options, handler) {
           if (AppPlatform.isWeb && options.baseUrl.startsWith(direct ? api : api6)) {
             options.baseUrl = NetworkUrl.baseUrl;
+          }
+          if (AppPlatform.isWeb && options.method.toUpperCase() == 'GET' && options.uri.toString().startsWith(api6)) {
+            options.extra['fullReceive'] = options.receiveTimeout;
+            options.extra['fullConnect'] = options.connectTimeout;
+            options.receiveTimeout = readLimit;
+            options.connectTimeout = readLimit;
           }
           handler.next(options);
         },
@@ -57,7 +68,11 @@ class DirectRoute {
           _use(false);
           if (o.method.toUpperCase() != 'GET') return handler.next(e);
           try {
-            final retry = o.copyWith(baseUrl: NetworkUrl.baseUrl);
+            final retry = o.copyWith(
+              baseUrl: NetworkUrl.baseUrl,
+              receiveTimeout: o.extra['fullReceive'] as Duration?,
+              connectTimeout: o.extra['fullConnect'] as Duration?,
+            );
             handler.resolve(await dio.fetch<dynamic>(retry));
           } on DioException catch (again) {
             handler.next(again);

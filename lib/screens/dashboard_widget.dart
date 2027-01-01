@@ -31,6 +31,7 @@ import 'package:arobo_app/models/seasonal_picks_data.dart';
 import 'package:arobo_app/models/city_model.dart';
 import 'package:arobo_app/screens/source_location_screen.dart';
 import 'package:arobo_app/utils/header_ink.dart';
+import 'package:arobo_app/platform/decor_loop.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -337,7 +338,7 @@ class _DashboardState extends State<Dashboard> with TickerProviderStateMixin {
         _headerOnScreen.value &&
         HeaderSceneQuality.current.value == SceneQuality.full;
     if (run && !_glowController.isAnimating) {
-      _glowController.repeat(reverse: true);
+      _glowController.decorRepeat(reverse: true);
     } else if (!run && _glowController.isAnimating) {
       _glowController.stop();
       if (HeaderSceneQuality.current.value != SceneQuality.full) {

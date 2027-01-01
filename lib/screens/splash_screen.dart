@@ -14,6 +14,7 @@ import 'package:arobo_app/utils/common_logics.dart';
 import 'package:arobo_app/utils/custom_snackbar.dart';
 import 'package:arobo_app/utils/screen_constants.dart';
 import 'package:arobo_app/utils/phone_input_formatter.dart';
+import 'package:arobo_app/platform/decor_loop.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
@@ -417,7 +418,7 @@ class _SplashWithLoginScreenState extends State<SplashWithLoginScreen>
         // Started here (not in initState) so the breathing cycle begins
         // fresh, in phase with the moment it first becomes visible in
         // build() — see the field comment above.
-        _breathingController.repeat(reverse: true);
+        _breathingController.decorRepeat(reverse: true);
 
         // Was: Future.delayed(400ms) before starting the version/session
         // check — dropped as part of the launch->login timing pass (see
@@ -455,7 +456,7 @@ class _SplashWithLoginScreenState extends State<SplashWithLoginScreen>
       _entranceController.value = 1.0;
       _logoController.value = 1.0;
       _splashDone = true;
-      _breathingController.repeat(reverse: true);
+      _breathingController.decorRepeat(reverse: true);
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
         Get.snackbar(

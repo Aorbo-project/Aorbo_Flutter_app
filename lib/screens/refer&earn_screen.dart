@@ -1,4 +1,5 @@
 import 'package:arobo_app/utils/fare_text.dart';
+import 'package:arobo_app/platform/decor_loop.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -219,7 +220,7 @@ class _ReferState extends State<refer> with TickerProviderStateMixin {
     _pulseCtrl = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1400),
-    )..repeat(reverse: true);
+    )..decorRepeat(reverse: true);
     _heroFade = CurvedAnimation(parent: _heroCtrl, curve: Curves.easeOut);
     _heroSlide = Tween<Offset>(
       begin: const Offset(0, 0.12),

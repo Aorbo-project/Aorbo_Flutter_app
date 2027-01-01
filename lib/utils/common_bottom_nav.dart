@@ -1,6 +1,7 @@
 import 'dart:ui' show ImageFilter;
 
 import 'package:arobo_app/controller/dashboard_controller.dart';
+import 'package:arobo_app/platform/app_platform.dart';
 import 'package:arobo_app/theme/app_typography.dart';
 import 'package:arobo_app/utils/common_colors.dart';
 import 'package:arobo_app/utils/screen_constants.dart';
@@ -77,6 +78,17 @@ class _CommonBottomNavState extends State<CommonBottomNav> {
   static const double _kGlassAlpha = 0.75;
   static const double _kBlurSigma = 18;
 
+  /// Web app (1 Jan 2027): no live blur. It sits on every main screen and made iPhones
+  /// work on every scroll frame; a nearly solid white looks the same.
+  static const double _kWebAlpha = 0.95;
+
+  Widget _glass({required Widget child}) => AppPlatform.isWeb
+      ? child
+      : BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: _kBlurSigma, sigmaY: _kBlurSigma),
+          child: child,
+        );
+
   /// Fixed column height: ≤27px icon + 16px label slot.
   static const double _kColumnHeight = 44;
 
@@ -149,11 +161,10 @@ class _CommonBottomNavState extends State<CommonBottomNav> {
         ),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(_kBarRadius),
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: _kBlurSigma, sigmaY: _kBlurSigma),
+          child: _glass(
             child: Container(
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: _kGlassAlpha),
+                color: Colors.white.withValues(alpha: AppPlatform.isWeb ? _kWebAlpha : _kGlassAlpha),
                 borderRadius: BorderRadius.circular(_kBarRadius),
                 border: Border.all(color: Colors.white.withValues(alpha: 0.55)),
               ),
