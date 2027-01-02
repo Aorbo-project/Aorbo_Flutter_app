@@ -32,6 +32,7 @@ import 'package:arobo_app/utils/policy_points.dart';
 import 'package:arobo_app/utils/city_price.dart';
 import 'package:arobo_app/utils/fare_text.dart';
 import 'package:arobo_app/utils/trek_discount.dart';
+import 'package:arobo_app/utils/trek_departure.dart';
 import '../widgets/trek_page/trek_page_parts.dart';
 
 // One entry per distinct boarding CITY (not per stage — two boarding stages
@@ -454,7 +455,8 @@ class _TrekDetailsScreenState extends State<TrekDetailsScreen> {
       batchId: detail.batchId,
       cityId: _trekC.selectedBoardingCityId.value ?? _dashboardC.selectedCityId.value,
       title: detail.title ?? widget.trek?.name ?? '',
-      startDate: detail.startDate,
+      // The sharer's own city's day: one city can join the trip a day later.
+      startDate: trekDeparture(stages: detail.trekStages, batchId: detail.batchId, cityId: _trekC.selectedBoardingCityId.value ?? _trekC.detailCityId, fallbackDate: detail.startDate).date,
     );
   }
 
